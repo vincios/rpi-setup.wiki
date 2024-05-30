@@ -24,7 +24,7 @@
 
 5. [Configure fail2ban](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup)
 
-    1. Make sure you have installed [fail2ban](wiki/General-fail2ban)
+    1. Make sure you have installed [fail2ban](General-fail2ban)
 
   > [!TIP]
   > Unless changed with the `LOGS_LOCATION` env variable, the default logs location is `./vw-logs`
