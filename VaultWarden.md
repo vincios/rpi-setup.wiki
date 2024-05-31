@@ -1,4 +1,4 @@
-# Overview
+## Overview
 [VaultWarden]() is an unofficial Bitwarden compatible server written in Rust.
 
 ## Install VaultWarden [🦆]
@@ -20,15 +20,54 @@
     ```
 
 4. Setup the `.env` file
-    1. Set the `DOMAIN` variable, edit it according to your domain
+    
+    - Set the `DOMAIN` variable, edit it according to your domain
 
-5. [Configure fail2ban](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup)
+5. [Configure fail2ban](#configure-fail2ban)
 
-    1. Make sure you have installed [fail2ban]((General)-fail2ban#install)
+## Configure fail2ban
+> [!WARNING]
+> Make sure you have installed [fail2ban](fail2ban#install)
 
-  > [!TIP]
-  > Unless changed with the `LOGS_LOCATION` env variable, the default logs location is `./vw-logs`
 
+Follow official [docs](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup).
+
+
+> [!TIP]
+> Logs file location is `./vw-data/logs`
+
+## Configure logrotate
+1. Create the logrotate file
+
+    ```sh
+    $ sudo nano /etc/logrotate.d/vaultwarden
+    ```
+
+2. Paste the following content
+
+    ```
+    /your/logs/path/*.log {
+        # Rotate daily
+        daily
+        # Rotate when the size is bigger than 5MB
+        size 5M
+        # Compress old log files
+        compress
+        # Keep 4 rotations of log files before removing or mailing to the address specified in a mail directive
+        rotate 4
+        # Truncate the original log file in place after creating a copy
+        copytruncate
+        # Don't panic if not found
+        missingok
+        # Don't rotate log if file is empty
+        notifempty
+        # Add date instead of number to rotated log file
+        dateext
+    }
+    ```
+
+    > [!IMPORTANT]
+    > Set the logs path. Logs file location is `./vw-data/logs`
 
 ## First run
 If you want to [enable the Admin page](https://github.com/dani-garcia/vaultwarden/wiki/Enabling-admin-page) and generate the `ADMIN_TOKEN` via a temporary container, follow the steps 1-3.
@@ -55,4 +94,3 @@ In the `docker-compose.yml` folder
     ```bash
     $ docker compose up -d
     ```
-# Useful commands

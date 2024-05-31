@@ -26,7 +26,7 @@ $ sudo cp /etc/fail2ban/jail.conf /etc/fail2ban/jail.local
 
 Fail2Ban comes with a lot of services already configured. You only need to edit the `jail.local` file, find the `[service]` section you need and the enable string.
 
-```conf
+```ini
 [SERVICE]
 enabled = true
 ```
