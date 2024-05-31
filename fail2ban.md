@@ -1,4 +1,4 @@
-# Overview
+## Overview
 Fail2ban can significantly mitigate brute force attacks by creating rules that automatically alter your firewall configuration to ban specific IPs after a certain number of unsuccessful login attempts.
 
 Tutorial extracted from [here](https://www.digitalocean.com/community/tutorials/how-to-protect-ssh-with-fail2ban-on-ubuntu-20-04).
@@ -31,3 +31,12 @@ Fail2Ban comes with a lot of services already configured. You only need to edit 
 enabled = true
 ```
 
+## Get jail statistics
+You can retrieve statistics about jails and banned IPs with `fail2ban-client`
+
+
+```bash
+fail2ban-client status      # Will show the status of the server, and enable jails.
+fail2ban-client status JAIL # Will show the status of the jail JAIL, including any currently-banned IPs.
+fail2ban-client banned      # Will show all currently banned IPs for each enabled jail
+```
