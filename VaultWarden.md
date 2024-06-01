@@ -49,7 +49,9 @@
 > [!WARNING]
 > Make sure you have installed [fail2ban](fail2ban#install)
 
-Follow official [docs](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup). Default filter/jail configuration snippets should be enough ([vault](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#setup-for-web-vault) / [admin](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#setup-for-admin-page)), follow the other note and/or tips only in case of trouble.
+Follow official [docs](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup). 
+
+Default filter/jail configuration snippets should be enough ([vault](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#setup-for-web-vault) / [admin](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#setup-for-admin-page)), follow the other note and/or tips only in case of trouble.
 
 In case of trouble, make sure you satisfy [pre-requisiteş](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#pre-requisite) and follow accurately the tips in [this](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup#testing-fail2ban) paragraph.
 
