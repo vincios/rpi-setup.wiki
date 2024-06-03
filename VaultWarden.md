@@ -3,7 +3,7 @@
 
 ## Install VaultWarden [🦆]
 > [!WARNING]
-> Immich requires [docker](#install-docker).
+> Vaultwarden requires [docker](#install-docker).
 
 1. Create a `vaultwarden` folder somewhere
 
