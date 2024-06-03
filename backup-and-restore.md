@@ -241,7 +241,7 @@ Don't backup the `data` folder, because it cannot be read.
 The official [documentation](https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault) explain what and how to backup relevant data. The default data folder is `./vw-data`.
 
 ### Backup
-Don't backup the `vw-data` folder directly, the backup could be invalid if the sqlite database is in use
+Don't backup the `vw-data` folder directly, the backup could be invalid if the sqlite database is in use!
 
 [This](https://github.com/vincios/rpi-setup/blob/main/General/VaultWarden/backup.sh) script automatize the backup process according the official documentation.
 
@@ -259,7 +259,7 @@ Optionally, you can customize the behavior setting some environment variables:
 | `SQLITE3`                 | Path of the `sqlite3` executable                                                        | /usr/bin/sqlite3  | No need to change if sqlite was installed through `apt`                                            |
 
 > [!IMPORTANT]
-> Don't forget to backup the `vw-data` folder, possibly in multiple locations.
+> Don't forget to backup the `vw-data-backup` folder, possibly in multiple locations.
 
 
 
@@ -267,8 +267,8 @@ Optionally, you can customize the behavior setting some environment variables:
   <summary> Backrest configuration </summary>
   This configuration backups entire Vaultwarden folder, including the `docker-compose.yml` and the `.env` file.
  
-  > [!IMPORTANT]
-  > This configuration uses the [backup.sh](https://github.com/vincios/rpi-setup/blob/main/General/VaultWarden/backup.sh) script, it must be located into the Vaultwarden root folder.
+> [!IMPORTANT]
+> This configuration uses the [backup.sh](https://github.com/vincios/rpi-setup/blob/main/General/VaultWarden/backup.sh) script, it must be located into the Vaultwarden root folder.
   
   - Backup made each day, at 02:30 
   - Retention policy:
