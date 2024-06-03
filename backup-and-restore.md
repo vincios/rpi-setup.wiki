@@ -463,6 +463,17 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
     $ sudo systemctl restart fail2ban.service
     ```
 
+## Backup plan schedule recap
+|            **Plan**           |            **Days**           | **Time** | **Cron Expression** |
+|:-----------------------------:|:-----------------------------:|:--------:|:-------------------:|
+| Vaultwarden-Synlogy           | every day                     | 02:30    | 30 2 * * *          |
+| Immich                        | every 2 days                  | 02:40    | 40 2 * * */2        |
+| Home                          | every day                     | 03:00    | 0 3 * * *           |
+| Home-Assistant                | every Monday                  | 03:20    | 20 3 * * 1          |
+| Traefik                       | 1st and 16th day of the month | 03:30    | 30 3 1,16 * *       |
+| Dockers                       | each Wednesday                | 03:40    | 40 3 * * 3          |
+| Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
+| Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
 ## BONUS: Complete backrest configuration
 Copy this into `~/.config/backrest/config.json`
 
