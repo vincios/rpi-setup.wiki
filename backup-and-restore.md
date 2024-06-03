@@ -25,33 +25,33 @@ Don't forget to save user home directories
     "id": "Home",
     "repo": "Synlogy-NetBackup",
     "paths": [
-        "/home/raspi/.backup",
-        "/home/raspi/.bash_aliases",
-        "/home/raspi/.config",
-        "/home/raspi/Apps/instaloader",
-        "/home/raspi/Bookshelf",
-        "/home/raspi/Desktop",
-        "/home/raspi/Documenti",
-        "/home/raspi/Immagini",
-        "/home/raspi/Modelli",
-        "/home/raspi/Musica",
-        "/home/raspi/Pubblici",
-        "/home/raspi/Scaricati",
-        "/home/raspi/Video"
+      "/home/raspi/.backup",
+      "/home/raspi/.bash_aliases",
+      "/home/raspi/.config",
+      "/home/raspi/Apps/instaloader",
+      "/home/raspi/Bookshelf",
+      "/home/raspi/Desktop",
+      "/home/raspi/Documenti",
+      "/home/raspi/Immagini",
+      "/home/raspi/Modelli",
+      "/home/raspi/Musica",
+      "/home/raspi/Pubblici",
+      "/home/raspi/Scaricati",
+      "/home/raspi/Video"
     ],
     "excludes": [],
     "iexcludes": [],
     "retention": {
-        "policyTimeBucketed": {
+      "policyTimeBucketed": {
         "yearly": 0,
         "monthly": 4,
         "weekly": 2,
-        "daily": 5,
+        "daily": 7,
         "hourly": 0
-        }
+      }
     },
     "schedule": {
-        "cron": "0 1 * * *"
+      "cron": "0 3 * * *"
     }
   }
   ```
@@ -103,7 +103,6 @@ To restore, Home Assistant core doesn't have a restore utility, so you have to m
     ],
     "excludes": [],
     "iexcludes": [],
-    "cron": "30 3 * * 1",
     "retention": {
       "policyTimeBucketed": {
         "yearly": 0,
@@ -112,6 +111,9 @@ To restore, Home Assistant core doesn't have a restore utility, so you have to m
         "daily": 0,
         "hourly": 0
       }
+    },
+    "schedule": {
+      "cron": "20 3 * * 1"
     }
   }
   ```
@@ -136,18 +138,21 @@ Backup the docker compose configuration under the `dockers` folder. Exclude the 
       "/home/raspi/dockers"
     ],
     "excludes": [
-      "immich-app"
+      "immich-app",
+      "vaultwarden"
     ],
     "iexcludes": [],
-    "cron": "0 2 * * 3",
     "retention": {
       "policyTimeBucketed": {
         "yearly": 0,
         "monthly": 4,
         "weekly": 0,
-        "daily": 3,
+        "daily": 5,
         "hourly": 0
       }
+    },
+    "schedule": {
+      "cron": "40 3 * * 3"
     }
   }
   ```
@@ -161,46 +166,63 @@ Don't backup the `data` folder, because it cannot be read.
 <details>
   <summary> Backrest configuration </summary>
 
-  - Backup made each two days at 02:10
+  - Backup made every two days at 02:40
   - Retention policy:
     - **Daily**: 2 - Keep a backup of the last 2 days with a snapshot.
     - **Weekly**: 4 - Keep a backup for the last 4 weeks (the last one of each week)
     - **Monthly**: 3 - Keep a backup for the last 3 months (the last one of each month)
-    
+
+  - Hooks: the hook executes the postgres dump 
+
+      - **Condition**: `CONDITION_SNAPSHOT_START`
+      - **Error Behavior**: `ON_ERROR_FATAL` 
+
+    ```sh
+    #!/bin/bash
+    PLAN_DIR="{{ index .Plan.Paths 0 }}"
+
+    if [ ! -d $PLAN_DIR/data-backups ]; then
+      mkdir $PLAN_DIR/data-backups 
+    fi
+
+    docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql
+    ```
+
+
   ```json
   {
     "id": "Immich",
-    "repo": "Synlogy-NetBackup",
-    "paths": [
+      "repo": "Synlogy-NetBackup",
+      "paths": [
         "/home/raspi/dockers/immich-app"
-    ],
-    "excludes": [
+      ],
+      "excludes": [
         "data"
-    ],
-    "iexcludes": [],
-    "retention": {
+      ],
+      "iexcludes": [],
+      "retention": {
         "policyTimeBucketed": {
-        "yearly": 0,
-        "monthly": 3,
-        "weekly": 4,
-        "daily": 2,
-        "hourly": 0
+          "yearly": 0,
+          "monthly": 3,
+          "weekly": 4,
+          "daily": 2,
+          "hourly": 0
         }
-    },
-    "hooks": [
+      },
+      "hooks": [
         {
-        "conditions": [
+          "conditions": [
             "CONDITION_SNAPSHOT_START"
-        ],
-        "onError": "ON_ERROR_CANCEL",
-        "actionCommand": {
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionCommand": {
             "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\n\nif [ ! -d $PLAN_DIR/data-backups ]; then\n  mkdir $PLAN_DIR/data-backups \nfi\n\ndocker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql"
+          }
         }
-        }
-    ],
-    "schedule": {
-        "cron": "0 2 * * */2"
-    }
+      ],
+      "schedule": {
+        "cron": "40 2 * * */2"
+  }
   }
   ```
 </details>
@@ -229,7 +251,9 @@ Don't backup the `data` folder, because it cannot be read.
       "acme"
     ],
     "iexcludes": [],
-    "cron": "30 2 1,16 * *",
+    "schedule": {
+      "cron": "30 3 1,16 * *"
+    },
     "retention": {
       "policyKeepLastN": 5
     }
@@ -267,10 +291,9 @@ Optionally, you can customize the behavior setting some environment variables:
   <summary> Backrest configuration </summary>
   This configuration backups entire Vaultwarden folder, including the `docker-compose.yml` and the `.env` file.
  
-> [!IMPORTANT]
-> This configuration uses the [backup.sh](https://github.com/vincios/rpi-setup/blob/main/General/VaultWarden/backup.sh) script, it must be located into the Vaultwarden root folder.
+  ⚠️ This configuration uses the [backup.sh](https://github.com/vincios/rpi-setup/blob/main/General/VaultWarden/backup.sh) script, it must be located into the Vaultwarden root folder.
   
-  - Backup made each day, at 02:30 
+  - Backup made every day, at 02:30 
   - Retention policy:
     - **Daily**: 7 - keep (the last one) backup of the last 7 days that have a backup
     - **Weekly**: 4 - keep (the last one) backup of the last 4 weeks that have a backup
@@ -292,50 +315,50 @@ Optionally, you can customize the behavior setting some environment variables:
   **Full configuration**
   ```json
   {
-    "id": "Vaultwarden-Synology",
+    "id": "Vaultwarden-Synlogy",
     "repo": "Synlogy-NetBackup",
     "paths": [
-        "/home/raspi/dockers/vaultwarden"
+      "/home/raspi/dockers/vaultwarden"
     ],
     "excludes": [
-        "secrets",
-        "vw-data"
+      "secrets",
+      "vw-data"
     ],
     "iexcludes": [],
-    "hooks": [
-        {
-        "conditions": [
-            "CONDITION_SNAPSHOT_START"
-        ],
-        "onError": "ON_ERROR_FATAL",
-        "actionCommand": {
-            "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\n\nsource ${VAULTWARDEN_ROOT}/backup.sh"
-        }
-        }
-    ],
-    "schedule": {
-        "cron": "30 2 * * *"
-    },
     "retention": {
-        "policyTimeBucketed": {
+      "policyTimeBucketed": {
         "yearly": 0,
         "monthly": 3,
         "weekly": 4,
         "daily": 7,
         "hourly": 0
+      }
+    },
+    "hooks": [
+      {
+        "conditions": [
+          "CONDITION_SNAPSHOT_START"
+        ],
+        "onError": "ON_ERROR_FATAL",
+        "actionCommand": {
+          "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\nsource ${VAULTWARDEN_ROOT}/backup.sh"
         }
+      }
+    ],
+    "schedule": {
+      "cron": "30 2 * * *"
     }
   }
   ```
 
-  #
+  ___
 
   **Extra**
   Due the cruciality of these data, other two Plans backups the data off-site (Dropbox and GDrive), each two days.
 
   The configuration is the same, but the fist backups in the odd days, the latter backups in the even days.
 
-  - Backup made each 2 days, at 06:00
+  - Backup made every 2 days, at 06:00
   - Retention policy:
     - **Count**: 3 - to keep the data usage low, only last 3 backups are kept
   - Hooks: same as above
@@ -345,61 +368,61 @@ Optionally, you can customize the behavior setting some environment variables:
     "id": "Vaultwarden-GDrive-Vinciosdev",
     "repo": "GDrive-Vinciosdev",
     "paths": [
-        "/home/raspi/dockers/vaultwarden"
+      "/home/raspi/dockers/vaultwarden"
     ],
     "excludes": [
-        "secrets",
-        "vw-data"
+      "secrets",
+      "vw-data"
     ],
     "iexcludes": [],
     "hooks": [
-        {
-        "actionCommand": {
-            "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\nsource ${VAULTWARDEN_ROOT}/backup.sh"
-        },
+      {
         "conditions": [
-            "CONDITION_SNAPSHOT_START"
+          "CONDITION_SNAPSHOT_START"
         ],
-        "onError": "ON_ERROR_FATAL"
+        "onError": "ON_ERROR_FATAL",
+        "actionCommand": {
+          "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\nsource ${VAULTWARDEN_ROOT}/backup.sh"
         }
+      }
     ],
     "schedule": {
-        "cron": "0 * */2 * *"
+      "cron": "0 6 */2 * *"
     },
     "retention": {
-        "policyKeepLastN": 3
+      "policyKeepLastN": 3
     }
   }
   ```
 
   ```json
   {
-    "id": "Vaultwarden-GDrive-Vinciosdev",
-    "repo": "GDrive-Vinciosdev",
+    "id": "Vaultwarden-Dropbox",
+    "repo": "Dropbox",
     "paths": [
-        "/home/raspi/dockers/vaultwarden"
+      "/home/raspi/dockers/vaultwarden"
     ],
     "excludes": [
-        "secrets",
-        "vw-data"
+      "secrets",
+      "vw-data"
     ],
     "iexcludes": [],
     "hooks": [
-        {
-        "actionCommand": {
-            "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\nsource ${VAULTWARDEN_ROOT}/backup.sh"
-        },
+      {
         "conditions": [
-            "CONDITION_SNAPSHOT_START"
+          "CONDITION_SNAPSHOT_START"
         ],
-        "onError": "ON_ERROR_FATAL"
+        "onError": "ON_ERROR_FATAL",
+        "actionCommand": {
+          "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nVAULTWARDEN_ROOT=${PLAN_DIR}\nsource ${VAULTWARDEN_ROOT}/backup.sh"
         }
+      }
     ],
     "schedule": {
-        "cron": "0 6 */2 * *"
+      "cron": "0 6 2-30/2 * *"
     },
     "retention": {
-        "policyKeepLastN": 3
+      "policyKeepLastN": 3
     }
   }
   ```
