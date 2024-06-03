@@ -48,7 +48,7 @@ Simply run install [steps](#install-backrest) again.
     sed -i 's\BACKREST_PORT=127.0.0.1:9898\BACKREST_PORT=0.0.0.0:9898\g' install.sh
     source install.sh
     ```
-<details>
+</details>
 
 ### Bonus: SFTP repository
 As stated into the restic [documentation](https://restic.readthedocs.io/en/latest/030_preparing_a_new_repo.html#sftp), to use an SFTP repository, you must enable SSH Key Authentication between the client and the FTP server (you cannot perform an automatic backup if a password is required to login to the server).
