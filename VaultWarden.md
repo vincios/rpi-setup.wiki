@@ -13,9 +13,6 @@
     $ wget https://raw.githubusercontent.com/vincios/rpi-setup/main/General/VaultWarden/docker-compose.yml
     ```
 
-> [!TIP]
-> Access via IP is limited only to localhost (see `port` entry), so make sure to setup HTTPS access via reverse proxy.
-
 3. Clone the default `.env` file
 
     ```bash
@@ -148,6 +145,12 @@ http:
 **Note:** If you use a [subpath](https://github.com/dani-garcia/vaultwarden/wiki/Using-an-alternate-base-dir) (like advised [here](https://github.com/dani-garcia/vaultwarden/wiki/Hardening-Guide#hiding-under-a-subdir)), make sure that all your subpath (like `PathPrefix` or Service URL) MUST end with a trailing `/`.
 
 ## First run
+> [!NOTE]
+> Access via IP is limited only to localhost (see `port` entry of `docker-compose.yml`), so you cannot access to the service using the server LAN IP.
+>
+> Make sure to setup HTTPS access via [reverse proxy](#traefik-configuration) before to continue.
+
+
 If you want to [enable the Admin page](https://github.com/dani-garcia/vaultwarden/wiki/Enabling-admin-page) and generate the `ADMIN_TOKEN` via a temporary container, follow the steps 1-3.
 
 Otherwise, skip to the step 4.
@@ -183,3 +186,4 @@ In the `docker-compose.yml` folder
 7. Create the account
 8. ⚠️ Disable user registration
    - Set the `SIGNUPS_ALLOWED` variable into the `.env` file to `false`
+9. ⚠️Setup your [backups](backup-and-restore.md#vaultwarden)!
