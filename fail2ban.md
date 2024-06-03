@@ -40,3 +40,8 @@ fail2ban-client status      # Will show the status of the server, and enable jai
 fail2ban-client status JAIL # Will show the status of the jail JAIL, including any currently-banned IPs.
 fail2ban-client banned      # Will show all currently banned IPs for each enabled jail
 ```
+
+## Unban an IP
+```bash
+$ sudo fail2ban-client set vaultwarden unbanip XX.XX.XX.XX
+```
