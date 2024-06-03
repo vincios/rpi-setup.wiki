@@ -32,6 +32,24 @@ You only need to install Backrest, since in already includes Restic.
 ### Upgrade Backrest
 Simply run install [steps](#install-backrest) again.
 
+<details>
+    <summary>Automating script</summary>
+
+    ```bash
+    #!/bin/bash
+    
+    # don't start the script name with backrest, is should be deleted by the rm command
+    rm -rf backrest_*
+    wget https://github.com/garethgeorge/backrest/releases/latest/download/backrest_Linux_arm64.tar.gz
+    mkdir backrest
+    tar -xzvf backrest_Linux_arm64.tar.gz -C backrest
+    rm backrest_Linux_arm64.tar.gz
+    cd backrest
+    sed -i 's\BACKREST_PORT=127.0.0.1:9898\BACKREST_PORT=0.0.0.0:9898\g' install.sh
+    source install.sh
+    ```
+<details>
+
 ### Bonus: SFTP repository
 As stated into the restic [documentation](https://restic.readthedocs.io/en/latest/030_preparing_a_new_repo.html#sftp), to use an SFTP repository, you must enable SSH Key Authentication between the client and the FTP server (you cannot perform an automatic backup if a password is required to login to the server).
 
