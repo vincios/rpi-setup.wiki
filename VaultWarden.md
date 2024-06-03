@@ -186,4 +186,4 @@ In the `docker-compose.yml` folder
 7. Create the account
 8. ⚠️ Disable user registration
    - Set the `SIGNUPS_ALLOWED` variable into the `.env` file to `false`
-9. ⚠️Setup your [backups](backup-and-restore.md#vaultwarden)!
+9. ⚠️Setup your [backups](backup-and-restore#vaultwarden)!
