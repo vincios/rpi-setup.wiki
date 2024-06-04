@@ -55,7 +55,14 @@ As stated into the restic [documentation](https://restic.readthedocs.io/en/lates
 
 The process [involves](https://www.redhat.com/sysadmin/passwordless-ssh) to enable SSH key authentication on the server and add the client's public key into the server's authorized_keys file.
 
-For example, for a Synology NAS, you can follow this [HOWTO](https://community.synology.com/enu/forum/1/post/136213).
+For a Synology NAS, you can follow this [HOWTO](https://community.synology.com/enu/forum/1/post/136213).
+
+For a QNAP NAS, you can follow this [wiki](https://wiki.qnap.com/wiki/SSH:_How_To_Set_Up_Authorized_Keys).
+
+> [!TIP]
+> If on your client you have already created the public and private keys (`.ssh/id_rsa.pub` and `.ssh/id_rsa`), then you can safely reuse (share) the same public key to multiple servers, i.e. you can skip the `ssh-keygen` command.
+>
+> Keep in mind that share the same public key to multiple servers means that if someone stole your private key, then he gains immediate access to all the servers in one go ([info](https://security.stackexchange.com/a/10206)). **KEEP YOUR PRIVATE KEY SECURE!**
 
 
 ### Bonus: Other Cloud Storages via rclone
