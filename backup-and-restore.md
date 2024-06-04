@@ -9,7 +9,7 @@ Don't forget to save user home directories
 
   - Backup made each day at 01:00
   - Retention policy:
-    - **Daily**: 5 - Keep a backup for the last 5 days that have a backup
+    - **Daily**: 3 - Keep a backup for the last 3 days that have a backup
     - **Weekly**: 2 - Keep a backup for the last 2 weeks (the last one of each week)
       
       **NB**: if one of them will coincide with a daily backup, only the daily will be kept
@@ -28,6 +28,7 @@ Don't forget to save user home directories
       "/home/raspi/.backup",
       "/home/raspi/.bash_aliases",
       "/home/raspi/.config",
+      "/home/raspi/.ssh",
       "/home/raspi/Apps/instaloader",
       "/home/raspi/Bookshelf",
       "/home/raspi/Desktop",
@@ -46,7 +47,7 @@ Don't forget to save user home directories
         "yearly": 0,
         "monthly": 4,
         "weekly": 2,
-        "daily": 7,
+        "daily": 3,
         "hourly": 0
       }
     },
@@ -192,37 +193,37 @@ Don't backup the `data` folder, because it cannot be read.
   ```json
   {
     "id": "Immich",
-      "repo": "Synlogy-NetBackup",
-      "paths": [
-        "/home/raspi/dockers/immich-app"
-      ],
-      "excludes": [
-        "data"
-      ],
-      "iexcludes": [],
-      "retention": {
-        "policyTimeBucketed": {
-          "yearly": 0,
-          "monthly": 3,
-          "weekly": 4,
-          "daily": 2,
-          "hourly": 0
+    "repo": "Synlogy-NetBackup",
+    "paths": [
+      "/home/raspi/dockers/immich-app"
+    ],
+    "excludes": [
+      "data"
+    ],
+    "iexcludes": [],
+    "retention": {
+      "policyTimeBucketed": {
+        "yearly": 0,
+        "monthly": 3,
+        "weekly": 4,
+        "daily": 2,
+        "hourly": 0
+      }
+    },
+    "hooks": [
+      {
+        "conditions": [
+          "CONDITION_SNAPSHOT_START"
+        ],
+        "onError": "ON_ERROR_CANCEL",
+        "actionCommand": {
+          "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\n\nif [ ! -d $PLAN_DIR/data-backups ]; then\n  mkdir $PLAN_DIR/data-backups \nfi\n\ndocker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql"
         }
-      },
-      "hooks": [
-        {
-          "conditions": [
-            "CONDITION_SNAPSHOT_START"
-          ],
-          "onError": "ON_ERROR_CANCEL",
-          "actionCommand": {
-            "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\n\nif [ ! -d $PLAN_DIR/data-backups ]; then\n  mkdir $PLAN_DIR/data-backups \nfi\n\ndocker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql"
-          }
-        }
-      ],
-      "schedule": {
-        "cron": "40 2 * * */2"
-  }
+      }
+    ],
+    "schedule": {
+      "cron": "40 2 */2 * *"
+    }
   }
   ```
 </details>
@@ -474,124 +475,81 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Dockers                       | each Wednesday                | 03:40    | 40 3 * * 3          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
-## BONUS: Complete backrest configuration
-Copy this into `~/.config/backrest/config.json`
 
-Don't forget to set your repository password!
 
-<details>
-<summary>Click to see</summary>
-  
-  ```json
-  {
-    "modno":  16,
-    "version":  1,
-    "host":  "raspberrypi",
-    "repos":  [
-      {
-        "id":  "Synlogy-NetBackup",
-        "uri":  "sftp://vincenzo@192.168.1.200:2222//NetBackup/raspberrypi",
-        "password":  <REDACTED>,
-        "prunePolicy":  {
-          "maxFrequencyDays":  7,
-          "maxUnusedPercent":  25
-        }
-      }
-    ],
-    "plans":  [
-      {
-        "id":  "Dockers",
-        "repo":  "Synlogy-NetBackup",
-        "paths":  [
-          "/home/raspi/dockers"
-        ],
-        "excludes":  [
-          "immich-app"
-        ],
-        "cron":  "0 2 * * 3",
-        "retention":  {
-          "policyTimeBucketed":  {
-            "daily":  3,
-            "monthly":  4
-          }
-        }
-      },
-      {
-        "id":  "Home",
-        "repo":  "Synlogy-NetBackup",
-        "paths":  [
-          "/home/raspi/.backup",
-          "/home/raspi/.bash_aliases",
-          "/home/raspi/.config",
-          "/home/raspi/Apps/instaloader",
-          "/home/raspi/Bookshelf",
-          "/home/raspi/Desktop",
-          "/home/raspi/Documenti",
-          "/home/raspi/Immagini",
-          "/home/raspi/Modelli",
-          "/home/raspi/Musica",
-          "/home/raspi/Pubblici",
-          "/home/raspi/Scaricati",
-          "/home/raspi/Video"
-        ],
-        "cron":  "0 1 * * *",
-        "retention":  {
-          "policyTimeBucketed":  {
-            "daily":  7,
-            "weekly":  2,
-            "monthly":  4
-          }
-        }
-      },
-      {
-        "id":  "Home-Assistant",
-        "repo":  "Synlogy-NetBackup",
-        "paths":  [
-          "/home/homeassistant/.homeassistant/backups"
-        ],
-        "cron":  "30 3 * * 1",
-        "retention":  {
-          "policyTimeBucketed":  {
-            "monthly":  4
-          }
-        }
-      },
-      {
-        "id":  "Immich",
-        "repo":  "Synlogy-NetBackup",
-        "paths":  [
-          "/home/raspi/dockers/immich-app"
-        ],
-        "excludes":  [
-          "data"
-        ],
-        "cron":  "0 2 * * */2",
-        "retention":  {
-          "policyTimeBucketed":  {
-            "daily":  2,
-            "weekly":  4,
-            "monthly":  3
-          }
-        },
-        "hooks":  [
-          {
-            "conditions":  [
-              "CONDITION_SNAPSHOT_START"
-            ],
-            "onError":  "ON_ERROR_CANCEL",
-            "actionCommand":  {
-              "command":  "#!/bin/bash\nif [ ! -d /home/raspi/dockers/immich-app/data-backups ]; then\n  mkdir /home/raspi/dockers/immich-app/data-backups \nfi\n\ndocker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > /home/raspi/dockers/immich-app/data-backups/immich-database.sql"
-            }
-          }
-        ]
-      }
-    ],
-    "auth":  {
-      "disabled":  true
-    }
-  }
-  ```
-</details>
+## Restic Hooks
+This hooks sends some Telegram notification (via Shoutrrr).
+
+### Repository Synlogy-NetBackup
+- `CONDITION_SNAPSHOT_START`
+
+    ```html
+    🗄️ <b>Ho avviato il backup di <code>{{ .Plan.Id }}</code></b>.
+
+    Ti avviso in caso di problemi.
+    ```
+
+- `CONDITION_SNAPSHOT_END`
+
+    ```html
+    {{ if .Error -}}
+    🟥 <b>Si è verificato un problema mentre creavo lo snapshot per <code>{{ .Plan.Id }}</code></b>.
+
+    Cerco di capirci qualcosa e ti aggiorno...
+    {{ else -}}
+    ✅ <b>Lo snapshot per <code>{{ .Plan.Id }}</code> è stato creato con successo!</b>
+    {{ if .SnapshotStats -}}
+    Ci sono voluti appena {{ .SnapshotStats.TotalDuration }} secondi 😎
+
+    <b>Dati aggiunti</b>: {{ .FormatSizeBytes .SnapshotStats.DataAdded }}
+    <b>File processati in totale</b>: {{ .SnapshotStats.TotalFilesProcessed }}
+    <b>Bytes processati in totale</b>: {{ .FormatSizeBytes .SnapshotStats.TotalBytesProcessed }}
+    {{ end }}
+    {{ end }}
+    ```
+
+- `CONDITION_SNAPSHOT_ERROR`
+
+    ```html
+    🟥 <b>Si è verificato un problema nella creazione dello snapshot per <code>{{ .Plan.Id }}</code></b>.
+
+    Dunque, durante la creazione dello snapshot si è verificato questo errore:
+
+    <blockquote>{{ .Error }}</blockquote>
+
+    Dovresti dargli un'occhiata.
+    ```
+
+- `CONDITION_SNAPSHOT_WARNING`
+
+    ```html
+    🟨 <b>Si è verificato un problema nella creazione dello snapshot per <code>{{ .Plan.Id }}</code></b>.
+
+    Dunque, durante la creazione dello snapshot si è verificato questo errore:
+
+    <blockquote>{{ .Error }}</blockquote>
+
+    Non preoccuparti però, lo snapshot è stato creato lo stesso.
+    ```
+
+- `CONDITION_CHECK_START`
+
+    ```html
+    🩺 <b>Verifico lo stato del repository <code>{{ .Repo.Id }}</code></b>.
+    Ti avviso in caso di problemi.
+    ```
+
+- `CONDITION_CHECK_ERROR`
+
+    ```html
+    🟥 🩺 <b>C'è un problema nel repository {{ .Repo.Id }}</b>
+
+    {{ if .Error -}}
+    <blockquote>{{ .Error }}</blockquote>
+    {{end}}
+
+    Dovresti dargli un'occhiata.
+    ```
 
 ## [DEPRECATED] Backup utility
 You can use this utility to schedule the backup of your Raspberry folders.
