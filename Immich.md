@@ -136,6 +136,9 @@ On the **worker host**:
       -   ...
       -   ports:
       -     - 2283:3001
+      -   depends_on:
+      -     - redis
+      -     - database
       + immich-microservices:
       +   container_name: immich_microservices
       ...
