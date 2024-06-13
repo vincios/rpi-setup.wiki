@@ -125,7 +125,7 @@ On the **worker host**:
 6. In `docker-compose.yml`: 
       1. rename the `immich-server` service to `immich-microservices` 
       2. rename the `container_name` to `immich_microservices`
-      3. remove `redis` and `database` services
+      3. remove `redis` and `database` services and `ports`
 
 
       ```diff
@@ -233,7 +233,7 @@ On the **worker host**:
 > In some circumstances, the `immich_microservices` instance could several minutes to start, so **don't move to the next step** until you see the line
 > 
 > ```
-> LOG [ImmichMicroservice] Immich Microservices is listening on http://[::1]:3002
+> LOG [Microservices:Bootstrap] Immich Microservices is running [...] [PRODUCTION]
 > ```
 
 On the **frontend**:
