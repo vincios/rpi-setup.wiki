@@ -1,5 +1,7 @@
-## Install
+## Overview
 Apt's Python 3 version is always out-of-date, so we have to build it from scratch.
+
+## Install
 
 1. Start by installing the packages necessary to build Python source
 
