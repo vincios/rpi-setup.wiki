@@ -251,6 +251,9 @@ On the **frontend**:
 
 Now you can start any Job / upload assets / import external libraries and the computation will be automatically picked up by the workers.
 
+## fail2ban setup
+[Here](https://github.com/immich-app/immich/discussions/3243#discussioncomment-6681948)
+
 ## Immich tools
 ### immich-go
 [immich-go](https://github.com/simulot/immich-go/) is an alternative to the immich-CLI command.
