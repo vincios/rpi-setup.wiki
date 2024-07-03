@@ -220,7 +220,13 @@ On the **worker host**:
             # ls /mnt/media/library
             ```
 
-11. Start `immich-microservices` and `immich-machine-learning` services
+11. Pull the containers
+
+    ```bash
+    $ docker compose pull
+    ```
+
+12. Start `immich-microservices` and `immich-machine-learning` services
 
     ```bash
     $ docker compose up -d
