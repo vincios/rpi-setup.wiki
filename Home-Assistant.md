@@ -1,6 +1,6 @@
 ## Install
 - [Install Python 3](python-3#install)
-- Follow the official [guide](https://www.home-assistant.io/docs/installation/raspberry-pi/)
+- Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
 
 	⚠️ After `Create an account` part and before `Create the virtual environment` part of the guide, [it may be necessary](#disclaimer) install Rust. 
 	In this case, [switch to homeassistant user](#switch-to-homeassistant-user) and [install Rust](#install-rust)
@@ -121,7 +121,7 @@ After a Python update, if you want to update the Home Assistant virtual environm
 	$ mv pyvenv.cfg old-venv/
 	```
 	
-- Now, follow the official [installation guide](https://www.home-assistant.io/installation/raspberrypi#create-the-virtual-environment) to recreate the virtual environment.
+- Now, follow the official [installation guide](https://www.home-assistant.io/installation/linux#create-the-virtual-environment) to recreate the virtual environment.
 
 	**Notes**:
     1. Starts from the `python3.8 -m venv .` command (change the python version according your new version).
