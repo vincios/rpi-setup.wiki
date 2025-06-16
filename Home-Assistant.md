@@ -1,9 +1,6 @@
 ## Install
 <details>
   <summary>⚠️ DEPRECATED </summary>
-    > [!CAUTION]
-    > Information in this box are DEPRECATED!
-
     - [Install Python 3](python-3#install)
     - Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
 
@@ -15,6 +12,7 @@
     - If necessary, [uninstall Rust](#uninstall-rust)
     - Create the [service](#service-creation)
 </details>
+
 
 ## Service creation
 Adapted from [here](https://home-assistant-china.github.io/docs/autostart/systemd/).
