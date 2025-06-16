@@ -2,16 +2,16 @@
 <details>
   <summary>⚠️ DEPRECATED </summary>
 
-    - [Install Python 3](python-3#install)
-    - Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
+- [Install Python 3](python-3#install)
+- Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
 
-        ⚠️ After `Create an account` part and before `Create the virtual environment` part of the guide, [it may be necessary](#disclaimer) install Rust. 
-        In this case, [switch to homeassistant user](#switch-to-homeassistant-user) and [install Rust](#install-rust)
-        
-        ⚠️ For first launch use `hass -v` and wait until log scroll stops.
+    ⚠️ After `Create an account` part and before `Create the virtual environment` part of the guide, [it may be necessary](#disclaimer) install Rust. 
+    In this case, [switch to homeassistant user](#switch-to-homeassistant-user) and [install Rust](#install-rust)
+    
+    ⚠️ For first launch use `hass -v` and wait until log scroll stops.
 
-    - If necessary, [uninstall Rust](#uninstall-rust)
-    - Create the [service](#service-creation)
+- If necessary, [uninstall Rust](#uninstall-rust)
+- Create the [service](#service-creation)
 
 </details>
 
