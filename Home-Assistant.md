@@ -1,19 +1,21 @@
 ## Install
 <details>
   <summary>⚠️ DEPRECATED </summary>
-> [!CAUTION]
-> Information in this box are DEPRECATED!
-- [Install Python 3](python-3#install)
-- Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
+    > [!CAUTION]
+    > Information in this box are DEPRECATED!
 
-	⚠️ After `Create an account` part and before `Create the virtual environment` part of the guide, [it may be necessary](#disclaimer) install Rust. 
-	In this case, [switch to homeassistant user](#switch-to-homeassistant-user) and [install Rust](#install-rust)
-	
-    ⚠️ For first launch use `hass -v` and wait until log scroll stops.
+    - [Install Python 3](python-3#install)
+    - Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
 
-- If necessary, [uninstall Rust](#uninstall-rust)
-- Create the [service](#service-creation)
+        ⚠️ After `Create an account` part and before `Create the virtual environment` part of the guide, [it may be necessary](#disclaimer) install Rust. 
+        In this case, [switch to homeassistant user](#switch-to-homeassistant-user) and [install Rust](#install-rust)
+        
+        ⚠️ For first launch use `hass -v` and wait until log scroll stops.
+
+    - If necessary, [uninstall Rust](#uninstall-rust)
+    - Create the [service](#service-creation)
 </details>
+
 ## Service creation
 Adapted from [here](https://home-assistant-china.github.io/docs/autostart/systemd/).
 
