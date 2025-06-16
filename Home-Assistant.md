@@ -18,8 +18,15 @@
 
 </details>
 
+Just follow the official [docker](https://www.home-assistant.io/installation/linux#docker-compose) guide.
+
+> [!TIP]
+> Don't forget to change the config folder!
 
 ## Service creation
+<details>
+  <summary>⚠️ DEPRECATED </summary>
+
 Adapted from [here](https://home-assistant-china.github.io/docs/autostart/systemd/).
 
 ⚠️ Run these steps as `raspi` user! 
@@ -64,7 +71,12 @@ Adapted from [here](https://home-assistant-china.github.io/docs/autostart/system
     alias ha-restartlog="sudo systemctl restart home-assistant@homeassistant && sudo journalctl -f -u home-assistant@homeassistant"
     ```
 
+</details>
+
 ## Switch to homeassistant user
+<details>
+  <summary>⚠️ DEPRECATED </summary>
+
 To do some configuration operations (edit configuration files, updating application, etc.) you have to switch to the `homeassistant` user using the following command
 ```bash
 $ sudo -u homeassistant -H -s
@@ -75,7 +87,13 @@ You can also automate this operation adding the command above in the `bash_alias
 alias ha-login="cd /home/homeassistant && sudo -u homeassistant -H -s"
 ```
 
+</details>
+
 ## Update
+
+<details>
+  <summary>⚠️ DEPRECATED </summary>
+
 ### Application
 To update to the latest version of Home Assistant Core follow these simple steps:
 
@@ -147,6 +165,8 @@ After a Python update, if you want to update the Home Assistant virtual environm
     ```sh
 	$ rm -rf /home/homeassistant/homeassistant-backup
 	```
+
+</details>
 
 ## Activate Advanced Mode
 You can activate Advanced Mode under user profile page (click on the user's name at the bottom of the left sidebar).
