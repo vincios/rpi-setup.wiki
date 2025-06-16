@@ -2,6 +2,9 @@
 <details>
   <summary>⚠️ DEPRECATED </summary>
 
+> [!CAUTION]
+> Information below are DEPRECATED!
+
 - [Install Python 3](python-3#install)
 - Follow the official [guide](https://www.home-assistant.io/installation/linux#install-home-assistant-core)
 
