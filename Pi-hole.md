@@ -17,6 +17,11 @@ The Pi-hole® is a DNS sinkhole that protects your devices from unwanted content
 
     ⚠️ Make note of the admin password
 
+3. Change the http port to 8088
+
+    ```bash
+    $ sudo pihole-FTL --config webserver.port "8088o,8443os,[::]:8088o,[::]:8443os"
+    ```
 4. Install [whitelist](https://github.com/anudeepND/whitelist)
 
 > [!CAUTION]
