@@ -21,7 +21,8 @@ The Pi-hole® is a DNS sinkhole that protects your devices from unwanted content
 
 > [!CAUTION]
 > ⚠️ Maybe [deprecated](https://github.com/anudeepND/whitelist/issues/273)?
->
+
+
 
     ```bash
   	$ git clone https://github.com/anudeepND/whitelist.git
@@ -31,7 +32,7 @@ The Pi-hole® is a DNS sinkhole that protects your devices from unwanted content
 Notes: 
 - Current block lists are taken from [here](https://www.andreadraghetti.it/block-list-e-white-list-per-pi-hole-e-ad-blocker/).
 
-### Traefik configuration
+## Traefik configuration
 - Follow [Annex: Add custom dynamic configuration](#annex-add-custom-dynamic-configuration), use the following configuration:
 
     <details>
@@ -76,7 +77,7 @@ Notes:
     </details>
 
 
-### Update
+## Update
 ```sh
 $ sudo pihole -up
 ```
