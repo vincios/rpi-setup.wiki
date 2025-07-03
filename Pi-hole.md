@@ -21,6 +21,7 @@ The Pi-hole® is a DNS sinkhole that protects your devices from unwanted content
 
 > [!CAUTION]
 > ⚠️ Maybe [deprecated](https://github.com/anudeepND/whitelist/issues/273)?
+>
 
     ```bash
   	$ git clone https://github.com/anudeepND/whitelist.git
