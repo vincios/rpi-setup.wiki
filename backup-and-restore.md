@@ -59,77 +59,86 @@ Don't forget to save user home directories
 </details>
 
 ## Home Assistant 
-On Home Assistant, create an automation to backup your configuration. For example, this automation will make a backup each Monday at 3AM
 
-```yml
-alias: ⚙️ [System] Backup each Monday
-description: Make a configuration backup each Monday at 3AM
-trigger:
-  - platform: time
-    at: "03:00:00"
-condition:
-  - condition: time
-    weekday:
-      - mon
-action:
-  - service: backup.create
-    data: {}
-mode: single
-```
+<details>
+  <summary> ⚠️ Deprecated since Home Assistant now have a backups settings page </summary>
+  On Home Assistant, create an automation to backup your configuration. For example, this automation will make a backup each Monday at 3AM
 
-The compressed backups will be stored in the directory
+  ```yml
+  alias: ⚙️ [System] Backup each Monday
+  description: Make a configuration backup each Monday at 3AM
+  trigger:
+    - platform: time
+      at: "03:00:00"
+  condition:
+    - condition: time
+      weekday:
+        - mon
+  action:
+    - service: backup.create
+      data: {}
+  mode: single
+  ```
 
-```
-/home/homeassistant/.homeassistant/backups
-```
+</details>
 
+Read the official [documentation](https://www.home-assistant.io/common-tasks/general/#backups).
+
+The compressed backups will be stored in the `backups` directory under the `homeassistant` configuration folder.
 So, you only have to backup this folder.
 
-To restore, Home Assistant core doesn't have a restore utility, so you have to manually extract the backup tar and replace the file inside the `.homeassistant` folder.
+To restore a backup read the [documentation](https://www.home-assistant.io/common-tasks/general/#restoring-a-backup).
 
+> [!CAUTION]
+> Don't forget to save your backup encryption key!
+> See how to save your [backup emergency kit](https://www.home-assistant.io/more-info/backup-emergency-kit/)
 
 <details>
   <summary> Backrest configuration </summary>
 
-  - Backup made each Monday at 03:30
+  - Backup made each Monday at 09:30
   - Retention policy:
-    - **Monthly**: 4 - Since the backup folder always contains all the oldest backups (except if manually removed), we just keep a snapshot for the last 4 months (the last one of each month)
+    - **Monthly**: 4 - Since the backup folder always contains oldest backups (as configurated in Home Assistant), we just keep a snapshot for the last 3 months (the last one of each month)
 
   ```json
   {
     "id": "Home-Assistant",
     "repo": "Synlogy-NetBackup",
     "paths": [
-      "/home/homeassistant/.homeassistant/backups"
+      "/home/raspi/dockers/homeassistant/hass/backups"
     ],
     "excludes": [],
     "iexcludes": [],
+    "schedule": {
+      "clock": "CLOCK_LOCAL",
+      "cron": "30 9 * * 1"
+    },
+    "backup_flags": [],
     "retention": {
       "policyTimeBucketed": {
         "yearly": 0,
-        "monthly": 4,
+        "monthly": 3,
         "weekly": 0,
         "daily": 0,
-        "hourly": 0
+        "hourly": 0,
+        "keepLastN": 0
       }
     },
-    "schedule": {
-      "cron": "20 3 * * 1"
-    }
+    "hooks": []
   }
   ```
 </details>
 
 ## Docker
-Backup the docker compose configuration under the `dockers` folder. Exclude the `immich-app` and `vaultwarden` folders, since we will backup separately.
+Backup the docker compose configuration under the `dockers` folder. Exclude the `immich-app`, `vaultwarden` and `homeassistant` folders, since we will backup separately.
 
 <details>
   <summary> Backrest configuration </summary>
 
-  - Backup made each Wednesday at 02:00
+  - Backup made each Wednesday at 03:15
   - Retention policy:
     - **Daily**: 3 - Keep a backup of the last 3 days with a snapshot. Since the backups are one per week, it keep the backups of the last 3 weeks.
-    - **Monthly**: 4 - Keep a backup for the last 4 months (the last one of each month)
+    - **Monthly**: 3 - Keep a backup for the last 4 months (the last one of each month)
     
   ```json
   {
@@ -140,21 +149,26 @@ Backup the docker compose configuration under the `dockers` folder. Exclude the 
     ],
     "excludes": [
       "immich-app",
-      "vaultwarden"
+      "vaultwarden",
+      "homeassistant"
     ],
     "iexcludes": [],
+    "schedule": {
+      "clock": "CLOCK_DEFAULT",
+      "cron": "15 3 * * 3"
+    },
+    "backup_flags": [],
     "retention": {
       "policyTimeBucketed": {
         "yearly": 0,
-        "monthly": 4,
+        "monthly": 3,
         "weekly": 0,
-        "daily": 5,
-        "hourly": 0
+        "daily": 3,
+        "hourly": 0,
+        "keepLastN": 0
       }
     },
-    "schedule": {
-      "cron": "40 3 * * 3"
-    }
+    "hooks": []
   }
   ```
 </details>
@@ -232,12 +246,12 @@ Don't backup the `data` folder, because it cannot be read.
 ## Traefik
 Save the traefik static/dynamic configuration. 
 
-Don't backup the `data` folder, because it cannot be read.
+Don't backup the `acme` folder, because it cannot be read.
 
 <details>
   <summary> Backrest configuration </summary>
 
-  - Backup made two times per month, on 1st and 16th of the month, at 02:30
+  - Backup made two times per month, on 1st and 16th of the month, at 03:10
   - Retention policy:
     - **Count**: 5 - keep the last 5 snapshot
     
@@ -253,8 +267,11 @@ Don't backup the `data` folder, because it cannot be read.
     ],
     "iexcludes": [],
     "schedule": {
-      "cron": "30 3 1,16 * *"
+      "clock": "CLOCK_DEFAULT",
+      "cron": "10 3 1,16 * *"
     },
+    "backup_flags": [],
+    "hooks": [],
     "retention": {
       "policyKeepLastN": 5
     }
@@ -470,11 +487,11 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Vaultwarden-Synlogy           | every day                     | 02:30    | 30 2 * * *          |
 | Immich                        | every 2 days                  | 02:40    | 40 2 * * */2        |
 | Home                          | every day                     | 03:00    | 0 3 * * *           |
-| Home-Assistant                | every Monday                  | 03:20    | 20 3 * * 1          |
-| Traefik                       | 1st and 16th day of the month | 03:30    | 30 3 1,16 * *       |
-| Dockers                       | each Wednesday                | 03:40    | 40 3 * * 3          |
+| Traefik                       | 1st and 16th day of the month | 03:10    | 10 3 1,16 * *       |
+| Dockers                       | each Wednesday                | 03:15    | 15 3 * * 3          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
+| Home-Assistant                | every Monday                  | 09:30    | 30 9 * * 1          |
 
 
 ## Restic Hooks
