@@ -106,7 +106,7 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         What=//192.168.1.1/Multimedia
         Where=/media/nas/Media
         Type=cifs
-        Options=cred=/path/to/cred-file
+        Options=cred=/path/to/cred-file,uid=raspi,gid=raspi
 
         [Install]
         WantedBy=multi-user.target
