@@ -88,9 +88,9 @@ There are two unit files:
 `automount` units are optional; but, when they exist, corresponding `mount` units must also exist. The former are meant to add functionalities to existing instances of the latter.
 
 > [!IMPORTANT]
-> Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. 
+> Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. This is also CASE SENSITIVE!
 > 
-> E.g. to mount in `/home/user/myfolder` the file names must be `home-user-myfolder.(auto)mount`.
+> E.g. to mount in `/home/user/Myfolder` the file names must be `home-user-Myfolder.(auto)mount`.
 
 If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/media/nas/Media`
 
@@ -124,8 +124,8 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         [Install]
         WantedBy=multi-user.target
         ```
-    > [!NOTE]
-    > Don't forget to replace with your credential file (or remove the `Option` line if there is no login).
+> [!NOTE]
+> Don't forget to replace with your credential file (or remove the `Option` line if there is no login).
 
 2. Reload the units
 
