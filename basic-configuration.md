@@ -91,8 +91,15 @@ There are two unit files:
 
 > [!IMPORTANT]
 > Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. This is also CASE SENSITIVE!
-> 
+> Dashes and other special characters must be escaped (see `man systemd-escape`)
 > E.g. to mount in `/home/user/Myfolder` the file names must be `home-user-Myfolder.(auto)mount`.
+
+> [!TIP]
+> To generate the right file name for the unit file you can use the `systemd-escape` utility
+>
+> ```sh
+> $ systemd-escape -p --suffix=mount "/media/nas/Media"
+> $ systemd-escape -p --suffix=automount "/media/nas/Media"
 
 If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/media/nas/Media`
 
@@ -128,13 +135,6 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         ```
 > [!NOTE]
 > Don't forget to replace with your credential file (or remove the `Option` line if there is no login).
-
-> [!TIP]
-> To generate the right file name for the unit file you can use the `systemd-escape` utility
->
-> ```sh
-> $ systemd-escape -p --suffix=mount "/media/nas/Media"
-> $ systemd-escape -p --suffix=automount "/media/nas/Media"
 
 2. Reload the units
 
