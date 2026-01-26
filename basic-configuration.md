@@ -108,7 +108,7 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         What=//192.168.1.1/Multimedia
         Where=/media/nas/Media
         Type=cifs
-        Options=credentials=/home/raspi/.credentials/.qnas-vincenzo,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm
+        Options=_netdev,rw,credentials=/path/to/credentials,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm
 
         [Install]
         WantedBy=multi-user.target
@@ -136,9 +136,6 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
 > $ systemd-escape -p --suffix=mount "/media/nas/Media"
 > $ systemd-escape -p --suffix=automount "/media/nas/Media"
 
-> [!TIP]
->
-> 
 2. Reload the units
 
     ```
@@ -161,6 +158,26 @@ OR the on-demand automount with
 $ systemctl enable media-nas-media.automount
 ```
 
+
+> [!TIP]
+> You can start all the shares mounted on /media withi this command (MAKE SURE that the mount description contains the mount path!)
+> ```bash
+> systemctl list-units -t mount --all --state=failed --state=dead --no-legend --plain | cut -d ' ' -f 1 | grep media- | xargs sudo systemctl start
+> ```
+> You can stop all the shares mounted on /media with this command (MAKE SURE that the mount description contains the mount path!)
+> ```bash
+> systemctl list-units -t mount --all --state=mounted --no-legend --plain | cut -d ' ' -f 1 | grep media- | xargs sudo systemctl stop
+> ```
+>
+> Explaination:
+> - `-t mounts` limits the list of systemd units to mounts
+> - `--all` also shows the failed ones
+> - `--state=failed`/`--state=dead`/`--state=mounted` shows only failed/unmounted/mounted ones
+> - `--no-legend --plain` prints a machine parsable output
+> - `cut -d ' ' -f 1` shortens the output to just the unit name
+> - `grep media-` limit output to those units that starts with 'media-' (i.e. the ones mounted to `/media`)
+> - `xargs systemctl start/stop` sends the remaining items as arguments to systemctl start/stop
+
 #### Bonus: Scripts to automate generation/installation of mounts
 To install the scripts download `systemd-install-mount.sh` and ` systemd-generate-mount.sh` from this repository and copy them in `/usr/local/bin`.
 
@@ -168,9 +185,8 @@ To install the scripts download `systemd-install-mount.sh` and ` systemd-generat
 $ wget -O systemd-install-mount.sh https://raw.githubusercontent.com/vincios/rpi-setup/refs/heads/main/General/Systemd/systemd-install-mount.sh
 $ wget -O systemd-generate-mount.sh https://raw.githubusercontent.com/vincios/rpi-setup/refs/heads/main/General/Systemd systemd-generate-mount.sh
 $ sudo chmod +x systemd-install-mount.sh systemd-generate-mount.sh
-$ sudo cp systemd-generate-mount.sh /usr/local/bin/systemd-generate-mount
 $ sudo cp systemd-install-mount.sh /usr/local/bin/systemd-install-mount
-
+$ sudo cp systemd-generate-mount.sh /usr/local/bin/systemd-generate-mount
 $ sudo chown root:root /usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
 $ sudo chmod 755 /usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
 ```
