@@ -91,7 +91,9 @@ There are two unit files:
 
 > [!IMPORTANT]
 > Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. This is also CASE SENSITIVE!
+> 
 > Dashes and other special characters must be escaped (see `man systemd-escape`)
+> 
 > E.g. to mount in `/home/user/Myfolder` the file names must be `home-user-Myfolder.(auto)mount`.
 
 > [!TIP]
