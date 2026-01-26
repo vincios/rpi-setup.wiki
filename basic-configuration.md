@@ -79,6 +79,8 @@ Run `raspi-config` and change screen resolution to 1920x1080
 ### Systemd automounts
 From [here](https://blog.tomecek.net/post/automount-with-systemd/) and [here](https://gist.github.com/akiross/1aa81f67514ef4753f2c8a15040364a3).
 
+See also [1](https://forum.manjaro.org/t/root-tip-how-to-use-systemd-to-mount-any-device/1185) and [2](https://forum.manjaro.org/t/root-tip-how-to-systemd-mount-unit-samples/1191).
+
 Systemd can automatically mount shares. Just like services, you have to create some special Unit files that describe how and where to mount.
 
 There are two unit files:
@@ -106,7 +108,7 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         What=//192.168.1.1/Multimedia
         Where=/media/nas/Media
         Type=cifs
-        Options=cred=/path/to/cred-file,uid=raspi,gid=raspi
+        Options=credentials=/home/raspi/.credentials/.qnas-vincenzo,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm
 
         [Install]
         WantedBy=multi-user.target
@@ -127,6 +129,16 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
 > [!NOTE]
 > Don't forget to replace with your credential file (or remove the `Option` line if there is no login).
 
+> [!TIP]
+> To generate the right file name for the unit file you can use the `systemd-escape` utility
+>
+> ```sh
+> $ systemd-escape -p --suffix=mount "/media/nas/Media"
+> $ systemd-escape -p --suffix=automount "/media/nas/Media"
+
+> [!TIP]
+>
+> 
 2. Reload the units
 
     ```
@@ -145,10 +157,8 @@ And enable the mount at boot with
 $ systemctl enable media-nas-media.mount
 ```
 OR the on-demand automount with
-```bash
-$ systemctl enable media-nas-media.automount
+usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
 ```
-
 
 ### [Deprecated] fstab
 > [!IMPORTANT]
