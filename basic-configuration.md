@@ -157,7 +157,22 @@ And enable the mount at boot with
 $ systemctl enable media-nas-media.mount
 ```
 OR the on-demand automount with
-usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
+```bash
+$ systemctl enable media-nas-media.automount
+```
+
+#### Bonus: Scripts to automate generation/installation of mounts
+To install the scripts download `systemd-install-mount.sh` and ` systemd-generate-mount.sh` from this repository and copy them in `/usr/local/bin`.
+
+```bash
+$ wget -O systemd-install-mount.sh https://raw.githubusercontent.com/vincios/rpi-setup/refs/heads/main/General/Systemd/systemd-install-mount.sh
+$ wget -O systemd-generate-mount.sh https://raw.githubusercontent.com/vincios/rpi-setup/refs/heads/main/General/Systemd systemd-generate-mount.sh
+$ sudo chmod +x systemd-install-mount.sh systemd-generate-mount.sh
+$ sudo cp systemd-generate-mount.sh /usr/local/bin/systemd-generate-mount
+$ sudo cp systemd-install-mount.sh /usr/local/bin/systemd-install-mount
+
+$ sudo chown root:root /usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
+$ sudo chmod 755 /usr/local/bin/systemd-generate-mount /usr/local/bin/systemd-install-mount
 ```
 
 ### [Deprecated] fstab
