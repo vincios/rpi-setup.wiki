@@ -92,7 +92,7 @@ There are two unit files:
 > [!IMPORTANT]
 > Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. This is also CASE SENSITIVE!
 > 
-> Dashes and other special characters must be escaped (see `man systemd-escape`)
+> Dashes and other special characters must be escaped (see `man systemd-escape`).
 > 
 > E.g. to mount in `/home/user/Myfolder` the file names must be `home-user-Myfolder.(auto)mount`.
 
@@ -136,9 +136,9 @@ If you want to mount the shrare `//192.168.1.1/Multimedia` to the mount path `/m
         WantedBy=multi-user.target
         ```
 > [!NOTE]
-> Don't forget to replace with your credential file (or remove the `Option` line if there is no login).
+> Don't forget to replace with your credential file!
 
-2. Reload the units
+1. Reload the units
 
     ```
     $ sudo systemctl daemon-reload
@@ -160,15 +160,14 @@ OR the on-demand automount with
 $ systemctl enable media-nas-media.automount
 ```
 
-
 > [!TIP]
-> You can start all the shares mounted on /media withi this command (MAKE SURE that the mount description contains the mount path!)
+> You can start all the shares mounted on /media with this command:
 > ```bash
-> systemctl list-units -t mount --all --state=failed --state=dead --no-legend --plain | cut -d ' ' -f 1 | grep media- | xargs sudo systemctl start
+> systemctl list-units -t mount --all --state=failed --state=dead --no-legend --plain | cut -d ' ' -f 1 | grep media- | sed 's/\\\\/\\\\\\\\/g' | sed 's/.mount/.automount/g' | xargs sudo systemctl start
 > ```
-> You can stop all the shares mounted on /media with this command (MAKE SURE that the mount description contains the mount path!)
+> You can stop all the shares mounted on /media with this command:
 > ```bash
-> systemctl list-units -t mount --all --state=mounted --no-legend --plain | cut -d ' ' -f 1 | grep media- | xargs sudo systemctl stop
+> systemctl list-units -t mount --all --state=mounted --no-legend --plain | cut -d ' ' -f 1 | grep media- | sed 's/\\\\/\\\\\\\\/g' | sed 's/.mount/.automount/g' | xargs sudo systemctl stop
 > ```
 >
 > Explaination:
@@ -178,10 +177,23 @@ $ systemctl enable media-nas-media.automount
 > - `--no-legend --plain` prints a machine parsable output
 > - `cut -d ' ' -f 1` shortens the output to just the unit name
 > - `grep media-` limit output to those units that starts with 'media-' (i.e. the ones mounted to `/media`)
+> - `sed 's/\\\\/\\\\\\\\/g'` escapes backslashes (from '\' to '\\')
+> - `sed 's/.mount/.automount/g'` uses .automount unit files intead of .mount (OPTIONAL)
 > - `xargs systemctl start/stop` sends the remaining items as arguments to systemctl start/stop
+>
+> You can show the status of the mounts with this command:
+> ```bash
+> systemctl list-units -t mount --all | grep media- | grep 'dead\|mounted\|failed'
+> ```
+>
+> Explaination:
+> - `-t mounts` limits the list of systemd units to mounts
+> - `--all` also shows the failed ones
+> - `grep media-` limit output to those units that starts with 'media-' (i.e. the ones mounted to `/media`)
+> - `grep 'dead\|mounted\|failed'` highlight the current state
 
 #### Bonus: Scripts to automate generation/installation of mounts
-To install the scripts download `systemd-install-mount.sh` and ` systemd-generate-mount.sh` from this repository and copy them in `/usr/local/bin`.
+To install the scripts download `systemd-install-mount.sh` and `systemd-generate-mount.sh` from this repository and copy them in `/usr/local/bin`.
 
 ```bash
 $ wget -O systemd-install-mount.sh https://raw.githubusercontent.com/vincios/rpi-setup/refs/heads/main/General/Systemd/systemd-install-mount.sh
