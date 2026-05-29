@@ -14,19 +14,13 @@ You only need to install Backrest, since in already includes Restic.
     $ mkdir backrest && tar -xzvf backrest_Linux_arm64.tar.gz -C backrest && rm backrest_Linux_arm64.tar.gz && cd backrest
     ```
 
-2. Update the `install.sh` script to enable remote access
+2. Launch `install.sh`
 
     ```sh
-    $ sed -i 's\BACKREST_PORT=127.0.0.1:9898\BACKREST_PORT=0.0.0.0:9898\g' install.sh
+    $ ./install.sh --allow-remote-access
     ```
 
-3. Launch `install.sh`
-
-    ```sh
-    $ ./install.sh
-    ```
-
-4. Restic will be available at `http://0.0.0.0:9898`
+3. Restic will be available at `http://0.0.0.0:9898`
 
 
 ### Upgrade Backrest
@@ -45,8 +39,7 @@ Simply run install [steps](#install-backrest) again.
     tar -xzvf backrest_Linux_arm64.tar.gz -C backrest
     rm backrest_Linux_arm64.tar.gz
     cd backrest
-    sed -i 's\BACKREST_PORT=127.0.0.1:9898\BACKREST_PORT=0.0.0.0:9898\g' install.sh
-    source install.sh
+    source install.sh --allow-remote-access
     ```
 </details>
 
