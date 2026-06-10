@@ -192,6 +192,7 @@ Optionally, you can customize the behavior setting some environment variables:
 |        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
 |:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
 |     `IMMICH_ROOT`    | Path of the root Immich folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
+| `IMMICH_DATABASE_NAME` | Name of the Immich's Postgres container, as set in the `.env` file | immich           |               
 | `IMMICH_POSTGRES_CONTAINER` | Name of the Immich's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
 | `IMMICH_POSTGRES_USER`                 | Name of the Immich's Postgres user, as set in the `.env` file           | postgres  | |
 
@@ -264,11 +265,7 @@ Optionally, you can customize the behavior setting some environment variables:
 
 
 ### Restore
-To restore, place the `data-backups` folder near the `docker-compose.yml` file and run
-
-```sh
-gunzip -k < ./data-backups/immich-database.sql.gz | docker exec -i IMMICH_POSTGRES_CONTAINER psql -U IMMICH_POSTGRES_USER
-```
+To restore, place the `data-backups` folder near the `docker-compose.yml` file and follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restore-cli).
 
 
 ## Traefik
