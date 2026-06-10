@@ -174,9 +174,27 @@ Backup the docker compose configuration under the `dockers` folder. Exclude the 
 </details>
 
 ## Immich
-To backup and restore the Immich database, follow the official [wiki](https://immich.app/docs/administration/backup-and-restore).
+> [!IMPORTANT]
+> Immich now saves [Automatic Backups](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup) in `UPLOAD_LOCATION\backups`. 
+> To restore a backup, follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup).
+> 
+> ⚠️ Use this guide only as last chance if Automatic Backups are missing or not working!
 
+### Backup
 Don't backup the `data` folder, because it cannot be read.
+
+[This](https://github.com/vincios/rpi-setup/blob/main/General/Immich/backup.sh) script automatize the backup process..
+
+You can just download the script, place it in the same folder where the Immich's `docker-compose.yml` file is located and run. It will create a `data-backups` folder containing the database dump. 
+
+Optionally, you can customize the behavior setting some environment variables:
+
+|        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
+|:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
+|     `IMMICH_ROOT`    | Path of the root Immich folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
+| `IMMICH_POSTGRES_CONTAINER` | Name of the Immich's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
+| `IMMICH_POSTGRES_USER`                 | Name of the Immich's Postgres user, as set in the `.env` file           | postgres  | |
+
 
 <details>
   <summary> Backrest configuration </summary>
@@ -194,53 +212,63 @@ Don't backup the `data` folder, because it cannot be read.
 
     ```sh
     #!/bin/bash
+
     PLAN_DIR="{{ index .Plan.Paths 0 }}"
-
-    if [ ! -d $PLAN_DIR/data-backups ]; then
-      mkdir $PLAN_DIR/data-backups 
-    fi
-
-    docker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql
+    IMMICH_ROOT=${PLAN_DIR}
+    source ${IMMICH_ROOT}/backup.sh
     ```
 
 
   ```json
   {
-    "id": "Immich",
-    "repo": "Synlogy-NetBackup",
-    "paths": [
-      "/home/raspi/dockers/immich-app"
-    ],
-    "excludes": [
-      "data"
-    ],
-    "iexcludes": [],
-    "retention": {
-      "policyTimeBucketed": {
-        "yearly": 0,
-        "monthly": 3,
-        "weekly": 4,
-        "daily": 2,
-        "hourly": 0
-      }
-    },
-    "hooks": [
-      {
-        "conditions": [
-          "CONDITION_SNAPSHOT_START"
-        ],
-        "onError": "ON_ERROR_CANCEL",
-        "actionCommand": {
-          "command": "#!/bin/bash\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\n\nif [ ! -d $PLAN_DIR/data-backups ]; then\n  mkdir $PLAN_DIR/data-backups \nfi\n\ndocker exec -t immich_postgres pg_dumpall --clean --if-exists --username=postgres > $PLAN_DIR/data-backups/immich-database.sql"
-        }
-      }
-    ],
-    "schedule": {
-      "cron": "40 2 */2 * *"
+  "id": "Immich",
+  "repo": "Synlogy-NetBackup",
+  "paths": [
+    "/home/raspi/dockers/immich-app",
+    "/media/snas/Immich-Library/backups"
+  ],
+  "excludes": [
+    "data"
+  ],
+  "retention": {
+    "policyTimeBucketed": {
+      "hourly": 0,
+      "daily": 2,
+      "weekly": 4,
+      "monthly": 3,
+      "yearly": 0,
+      "keepLastN": 0
     }
-  }
-  ```
+  },
+  "hooks": [
+    {
+      "conditions": [
+        "CONDITION_SNAPSHOT_START"
+      ],
+      "onError": "ON_ERROR_FATAL",
+      "actionCommand": {
+        "command": "#!/bin/bash\n\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nIMMICH_ROOT=${PLAN_DIR}\nsource ${IMMICH_ROOT}/backup.sh"
+      }
+    }
+  ],
+  "iexcludes": [],
+  "backup_flags": [],
+  "schedule": {
+    "cron": "40 2 */2 * *",
+    "clock": "CLOCK_LOCAL"
+  },
+  "skipIfUnchanged": false
+}
+```
 </details>
+
+
+### Restore
+To restore, place the `data-backups` folder near the `docker-compose.yml` file and run
+
+```sh
+gunzip -k < ./data-backups/immich-database.sql.gz | docker exec -i IMMICH_POSTGRES_CONTAINER psql -U IMMICH_POSTGRES_USER
+```
 
 
 ## Traefik
