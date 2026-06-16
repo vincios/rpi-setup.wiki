@@ -1,5 +1,3 @@
-
-## Wireguard VPN [🦆]
 At its core, all WireGuard does is create an interface from one computer to another. It doesn’t really let you access other computers on either end of the network, or forward all your traffic through the VPN server, or anything like that. It just connects two computers, directly, quickly and securely.
 
 Basically, for each computer (peer) we have to configure an interface, with an IP address, a private key and a listening port. Then we have to list the public keys of all the peers we wants to connect.
@@ -10,7 +8,7 @@ In our setup, we have a server peer (the pi) to which all client peers (the othe
 
 We will follow the official Pi-hole guide for setup Wireguard. All the necessary steps are briefly summarized below, however for a more detailed description, you can follow the [guide](https://docs.pi-hole.net/guides/vpn/wireguard/server/) as well.
 
-### Install Wireguard
+## Install Wireguard
 1. Install Wireguard
 
     ```bash
@@ -70,7 +68,7 @@ interface: wg0
 
 Also, running `ifconfig`, you should see a `wg0` interface listed.
 
-### Add clients
+## Add clients
 Wireguard creates peer-to-peer connections (called VPN tunnels) between devices. Each peer must have a `.conf` file containing its Wireguard interface configuration (the `[Interface]` section) and list of `[Peer]` sections, one for each peer it will be connected to.
 
 So, to create a connection between our server and client we have make two configuration steps:
@@ -81,7 +79,7 @@ So, to create a connection between our server and client we have make two config
 > 💡 For the sake of simplicity, we will create the client's `.conf` file on the server itself. This, however, means that you need to store this config file securely, as it contains the private key of your client. An alternative way of doing this is to generate the `.conf` file locally on your client and add the necessary lines to your server's configuration.
 
 
-#### Setup the configuration environment
+### Setup the configuration environment
 1. Enter in a sudo session an set variables
 
     ```bash
@@ -109,7 +107,7 @@ So, to create a connection between our server and client we have make two config
     $ wg genpsk > "/etc/wireguard/clients/${name}.psk"
     ```
 
-#### Create the client's `.conf` file
+### Create the client's `.conf` file
 4. Create the client's `.conf` file
    
     ```bash
@@ -174,7 +172,7 @@ PublicKey = XYZ123456ABC=
 PresharedKey = XYZ123456ABC=
 ```
 
-#### Add the new client to the server's `.conf` file
+### Add the new client to the server's `.conf` file
 9. Now we have to add a new `[Peer]` section in the server's `.conf` file with the client's connection parameters
 
     ```bash
@@ -212,7 +210,7 @@ AllowedIPs = 10.100.0.[X]/32, fd08:4711::[X]/128
     $ exit
     ```
 
-#### Connect your client and test the connection
+### Connect your client and test the connection
 You can now copy the client's `.conf` file to your client. If the client is a mobile device such as a phone, `qrencode` can be used to generate a scanable QR code:
 
 ```bash
@@ -250,7 +248,7 @@ peer: XYZ123456ABC=   ⬅ Your peer's public key will be different
 ### (Optional) Route all internet traffic through the VPN Tunnel
 >💡 This section is optional: if you want to route only the DNS queries through the VPN, you can skip this part
 
-#### Split Tunnel vs Full Tunnel
+### Split Tunnel vs Full Tunnel
 In the steps above we have configured a *split tunnel*. In this configuration, only DNS packets are routed through the tunnel, while the internet trafic still remains free. Instead, in a *full tunnel* all the internet traffic is routed through the tunnel.
 
 That's mainly configured by the `AllowedIPs` setting, on the client `.conf` file. 
@@ -259,7 +257,7 @@ The `AllowedIPs` setting acts as [a routing table when sending packets, and an A
 
 We need to change some roules on the server's firewall to allow the packets forwarding, but basically to route the packets trough the tunnel we need simply to edit the client's `AllowedIPs` setting.
 
-#### Enable IP forwarding on the server
+### Enable IP forwarding on the server
 1. Edit the file `/etc/sysctl.d/99-sysctl.conf` and uncomment the lines
 
     ```ini
@@ -284,7 +282,7 @@ We need to change some roules on the server's firewall to allow the packets forw
 
 Now your Wireguard server is able to forward the packets coming from the wireguard interfce `wg0` to other interfaces (like the `eth0`).
 
-#### Enable NAT on the server
+### Enable NAT on the server
 Now we have to edit the Wireguard server’s firewall to add rules that will ensure traffic to and from the server and clients is routed correctly.
 
 We will use the Wireguard `PostUp` and `PreDown` configuration settings. The `PostUp` lines will run when the Wireguard server starts, the `PreDown` lines run when the Wireguard Server stops the VPN inteface. In this way we can add the NAT rules when the wireguard interface is up and delete them when the wireguard interface is taken down.
@@ -317,7 +315,7 @@ We will use the Wireguard `PostUp` and `PreDown` configuration settings. The `Po
 > - `nft add table ip6 wireguard; ...`: same as the previous one, but for IPv6
 
 
-#### Accessing your home LAN
+### Accessing your home LAN
 >⚠️ The following assumes you have already prepared your server for [IP forwarding](#enable-ip-forwarding-on-the-server) and [enabled NAT](#enable-nat-on-the-server).
 
 Simply edit the client's `.conf` file (**NOT the server's one**) and add your home network IP (generally, `192.168.1.0/24`) to the `AllowedIPs` setting in the `[Peer]` section.
@@ -383,7 +381,7 @@ sudo sed '/AllowedIPs =/c\AllowedIPs = 0.0.0.0/0, ::/0' /etc/wireguard/clients/v
 
 >⚠️ Don't forget to share the edited `.conf` file with your client
 
-### Bonus: Add new clients with a single command
+## Bonus: Add new clients with a single command
 Use this script to add new clients with a single command
 
 <details>
