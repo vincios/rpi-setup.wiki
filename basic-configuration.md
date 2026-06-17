@@ -3,7 +3,7 @@ Other all tutorials in this wiki assumes that you have first followed this parag
 **Please make sure to follow this steps before all other tutorials!**
 
 0. The OS default user name is `raspi`
-   
+
 1. Create an `~/Apps` folder
 
     ```sh
@@ -15,20 +15,45 @@ Other all tutorials in this wiki assumes that you have first followed this parag
     ```sh
 	$ mkdir ~/.logs
 	```
-	
+
 3. Create a `~/.bash_aliases` file
     - `$ nano ~/.bash_aliases`
 	- Paste these lines
-	
+
 	    ```bash
-		alias ll='ls -l'
-        alias la='ls -la'
+        alias ll='ls -l'
+        alias la='ls -lA'
+        alias lah='ls -lAh'
+        alias cc='clear'
 		```
-		
+
 	- Exit and save
-	
+
 	- `$ source ~/.bashrc`
-	
+
+4. Create a `~/.bash_env` file
+    - `$ nano ~/.bash_env`
+	- Paste these lines
+
+	    ```bash
+		export PUBLIC_DOMAIN=
+		```
+
+    - Edit `.bashrc` file, add these lines
+
+        ```bash
+        # Envrionment variables definitions.
+        # You may want to put all your additions into a separate file like
+        # ~/.bash_env, instead of adding them here directly.
+
+        if [ -f ~/.bash_env ]; then
+            . ~/.bash_env
+        fi
+        ```
+	- Exit and save
+
+	- `$ source ~/.bashrc`
+	-
 ## VNC "cannot currently show the desktop" in headless mode
 Run `raspi-config` and change screen resolution to 1920x1080
 
@@ -38,20 +63,6 @@ Run `raspi-config` and change screen resolution to 1920x1080
     ```bash
     $ sudo apt update
     $ sudo apt install cifs-utils
-    ```
-
-- Create mountpoints into the `/media` folder
-
-    ```bash
-    # $ sudo mkdir /media/dnas
-    $ sudo mkdir /media/qnas
-    $ sudo mkdir /media/snas
-    $ sudo mkdir /media/qnas/Download
-    $ sudo mkdir /media/qnas/Media
-    $ sudo mkdir /media/qnas/Vincenzo
-    $ sudo mkdir /media/qnas/Vincenzo-Home
-    $ sudo mkdir /media/snas/Immich-Library  # Only if Immich is installed
-    $ sudo mkdir /media/snas/Vincenzo
     ```
 
 - Create the credentials files, in a `~/.credentials` folder (create if not exists)
@@ -91,9 +102,9 @@ There are two unit files:
 
 > [!IMPORTANT]
 > Note that the name of the file must map to the actual filesystem mount target, that is `mnt-winshare.(auto)mount` refers to `/mnt/winshare`. This is also CASE SENSITIVE!
-> 
+>
 > Dashes and other special characters must be escaped (see `man systemd-escape`).
-> 
+>
 > E.g. to mount in `/home/user/Myfolder` the file names must be `home-user-Myfolder.(auto)mount`.
 
 > [!TIP]
@@ -215,7 +226,7 @@ From [here](http://timlehr.com/auto-mount-samba-cifs-shares-via-fstab-on-linux/)
 
 - Run `sudo nano /etc/fstab` and add these lines (changes paths as done in point 2)
 
-    ``` 
+    ```
     #//192.168.1.200/Volume_1         /media/dnas/                   cifs    credentials=/home/raspi/.credentials/.dnascredentials,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm,vers=1.0   0   0
     //192.168.1.210/Multimedia        /media/qnas/Media/             cifs    credentials=/home/raspi/.credentials/.qnas-vincenzo,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm            0   0
     //192.168.1.210/Download          /media/qnas/Download/          cifs    credentials=/home/raspi/.credentials/.qnas-vincenzo,uid=raspi,gid=raspi,iocharset=utf8,file_mode=0755,dir_mode=0755,noperm            0   0
@@ -235,11 +246,11 @@ From [here](http://timlehr.com/auto-mount-samba-cifs-shares-via-fstab-on-linux/)
 - `sudo nano /etc/samba/smb.conf`
 
 - Default Samba share of the user folder have some security restrictions. So, choose one of the following options
-    
+
     - **OPTION 1**: edit the default configuration
-      
+
       -  In the `[homes]` section of *smb.conf* find the line `read only = yes` and change to `read only = no`
-  
+
     - **OPTION 2**: crate a new one configuration
 
         - Add to the bottom
@@ -292,20 +303,21 @@ Adapted from [here](https://www.duckdns.org/install.jsp?tab=pi).
     echo url="https://www.duckdns.org/update?domains=$DUCKDNS_DOMAINS&token=$DUCKDNS_TOKEN&ip=" | curl -k -o ~/.duckdns/log.log -K -
     echo " | Last run: $(timestamp)" >> ~/.duckdns/log.log
     ```
-  
+
 3. Create a `duck.conf.sh` file with following content
 
     ```bash
-    export DUCKDNS_DOMAINS=<YOUR_DUCKDNS_DOMAINS>
+    export DUCKDNS_DOMAINS=$(echo $PUBLIC_DOMAIN | cut -d '.' -f 1)
     export DUCKDNS_TOKEN=<YOUR_DUCKDNS_TOKEN>
     ```
 
 
   > [!WARNING]
-  > Don't forget to edit the `<YOUR_DUCKDNS_DOMAINS>` and `<YOUR_DUCKDNS_TOKEN>` fields. No quotes needed. 
-    
+  > Make sure that the `$PUBLIC_DOMAIN` environment variable exists and is set to a `duckdns.org` domain.
+  > Don't forget to edit and `<YOUR_DUCKDNS_TOKEN>` field. No quotes needed.
+
   > [!TIP]
-  > `<YOUR_DUCKDNS_DOMAINS>` can be a comma separated (**NO spaces**) list of domains
+  > `<YOUR_DUCKDNS_DOMAINS>` can be a comma separated (**NO spaces**) list of domains.
 
 4. Make the script executable
 
@@ -343,3 +355,52 @@ Adapted from [here](https://www.duckdns.org/install.jsp?tab=pi).
     $ sudo service cron start
     ```
 
+## zsh and omz
+1. Install zsh
+
+    ```bash
+    $ sudo apt update
+    $ sudo apt install zsh
+    ```
+
+2. Set as default shell
+
+    ```bash
+    $ chsh -s $(which zsh)
+    ```
+
+3. Logout and login to start zsh. If no `.zshrc` file exists in your home, the configuration wizard will start automatically.
+
+4. Install [Oh My Zsh](https://ohmyz.sh/)
+
+    ```bash
+    $ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    ```
+
+5. Install the plugins:
+   - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions): [🔖 HOWTO](https://github.com/zsh-users/zsh-autosuggestions/blob/master/INSTALL.md#oh-my-zsh)
+   - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting): [🔖 HOWTO](https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md#oh-my-zsh)
+
+6. Install [powerlevel10k](https://github.com/romkatv/powerlevel10k#oh-my-zsh): [🔖 HOWTO](https://github.com/romkatv/powerlevel10k#oh-my-zsh)
+
+7. Link `.bash_aliases` to zsh aliases ()`$ZSH_CUSTOM/aliases.zsh`), so you can continue to update a single aliases file.
+
+    ```bash
+    $ ln -s ~/.bash_aliases $ZSH_CUSTOM/aliases.zsh
+    ```
+8. (OPTIONAL) Uncomment these lines in `.zshrc`
+
+    ```bash
+    # ...
+    # Uncomment one of the following lines to change the auto-update behavior
+    zstyle ':omz:update' mode auto      # update automatically without asking
+    # ...
+    # Uncomment the following line to enable command auto-correction.
+    ENABLE_CORRECTION="true"
+    # ...
+    # Uncomment the following line to display red dots whilst waiting for completion.
+    # You can also set it to another string to have that shown instead of the default red dots.
+    # e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+    # Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
+    COMPLETION_WAITING_DOTS="true
+    ```
