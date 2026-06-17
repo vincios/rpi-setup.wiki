@@ -388,7 +388,13 @@ Adapted from [here](https://www.duckdns.org/install.jsp?tab=pi).
     ```bash
     $ ln -s ~/.bash_aliases $ZSH_CUSTOM/aliases.zsh
     ```
-8. (OPTIONAL) Uncomment these lines in `.zshrc`
+8. Add to `.zshrc` to load custom enviroment variables from `.bash_env`
+    
+    ```bash
+    $ echo "# Load custom enviroment variables\nsource ~/.bash_env" >> .zshrc
+    ```
+
+9.  (OPTIONAL) Uncomment these lines in `.zshrc`
 
     ```bash
     # ...
