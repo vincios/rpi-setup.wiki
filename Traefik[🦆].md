@@ -6,7 +6,7 @@ Starting from [this](https://adapttive.com/blog/deploying-node-js-app-with-pm-2-
 ### Install
 Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Traefik) folder.
 
-1. Update the image version. See the [relases](https://github.com/traefik/traefik/releases) list to find the latest major version.
+1. Update the image version. See the [relases](https://github.com/traefik/traefik/releases) list to find the latest major version
     
     ```yaml
     # docker-compose.yml
@@ -29,7 +29,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
           email: YOUR_EMAIL
     ```
 
-3. Set your duckdns parameters.
+3. Set your duckdns parameters
 
     ```ini
     # traefik.env
@@ -37,7 +37,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
     DUCKDNS_TOKEN=YOUR_DUCKDNS_TOKEN
     ```
 
-4. Configure the BasicAuth middleware. See the [documentation](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/),
+4. Configure the BasicAuth middleware. See the [documentation](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/)
 
     ```yaml
     # dynamic/middlewares.yml
@@ -54,9 +54,8 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
     ```
 6. (Optionally) change the `dynamic/dashboard.yml` configuration
 
-7. Start the docker stack.
+7. Start the docker stack
 
-### Configure log rotation
 ### Configure log rotation
 Traefik doesn't rotate log files by default, so we use `logrotate` to rotate the log files.
 
