@@ -57,6 +57,15 @@ Other all tutorials in this wiki assumes that you have first followed this parag
 ## VNC "cannot currently show the desktop" in headless mode
 Run `raspi-config` and change screen resolution to 1920x1080
 
+## Enable/Disable Desktop Enviroment (Enable Console Mode)
+To disable the desktop environment on your Raspberry Pi, boot to the terminal by running 
+
+```bash
+sudo raspi-config
+```
+
+Then select `System Options` > `Boot / Auto Login`, and choosing `Console`.
+
 ## AutoMount Nas folders
 - Install dependencies
 
@@ -353,6 +362,30 @@ Adapted from [here](https://www.duckdns.org/install.jsp?tab=pi).
 
     ```bash
     $ sudo service cron start
+    ```
+
+
+## Fix VNC connection Encryption error
+1. Edit the RealVNC server configuration file
+    
+    ```bash 
+    sudo nano /root/.vnc/config.d/vncserver-x11
+    ```
+
+2. Insert, edit, or replace the following lines:
+    
+    ```
+    Authentication=VncAuth
+    Encryption=AlwaysOff
+    ```
+3. Choose a VNC server authentication password:
+
+    ```bash
+    sudo vncpasswd -legacy -service
+    ```
+4. RESTART the RealVNC server
+    ```bash
+    sudo systemctl restart vncserver-x11-serviced
     ```
 
 ## zsh and omz
