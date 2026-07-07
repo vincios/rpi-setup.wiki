@@ -3,6 +3,122 @@ Traefik is designed to run in docker and auto discover the services by its [prov
 
 Starting from [this](https://adapttive.com/blog/deploying-node-js-app-with-pm-2-and-traefik/) guide, we will skip the node part and change the acme configuration to work with Duckdns.
 
+### Install
+Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Traefik) folder.
+
+1. Update the image version. See the [relases](https://github.com/traefik/traefik/releases) list to find the latest major version.
+    
+    ```yaml
+    # docker-compose.yml
+    services:
+      traefik:
+        image: traefik:v3.7 # TODO: Update this
+        container_name: traefik
+        restart: unless-stopped
+    ```
+2. Set your email for letsencrypt certificate renewal
+    
+    ```yaml
+    # static.yml
+    ...
+    certificatesResolvers:
+      # Use dns-01 challenge with duckdns
+      duckdnsResolver:
+        acme:
+          # Email address used for Let's Encrypt registration.
+          email: YOUR_EMAIL
+    ```
+
+3. Set your duckdns parameters.
+
+    ```ini
+    # traefik.env
+    DUCKDNS_DOMAIN=YOUR_DUCKDNS_DOMAIN  # Duckdns domain WITHOUT .duckdns.org
+    DUCKDNS_TOKEN=YOUR_DUCKDNS_TOKEN
+    ```
+
+4. Configure the BasicAuth middleware. See the [documentation](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/),
+
+    ```yaml
+    # dynamic/middlewares.yml
+    authentication:
+      basicAuth:
+        users:
+          - "user:password-hash"  # TODO: configure authentication
+    ```
+
+5. Set the permissions on the `acme.json` file
+
+    ```bash
+    chmod 600 acme/acme.json
+    ```
+6. (Optionally) change the `dynamic/dashboard.yml` configuration
+
+7. Start the docker stack.
+
+### Configure log rotation
+### Configure log rotation
+Traefik doesn't rotate log files by default, so we use `logrotate` to rotate the log files.
+
+1. `logrotate` should already be installed on Raspberry OS, you can check this with the command
+
+    ```bash
+    $ logrotate -v
+    ```
+
+    If not, install it
+
+    ```bash
+    $ sudo apt install logrotate
+    ```
+
+2. Create the file `/etc/logrotate.d/traefik` (with `sudo`) and paste this content
+   
+    ```config
+    /YOUR/TRAEFIK/FOLDER/ABSOLUTE/PATH/logs/*.log {
+      compress
+      rotate 7
+      daily
+      missingok
+      notifempty
+      dateext
+      postrotate
+        docker kill --signal=USR1 traefik
+      endscript
+    }
+    ```
+
+    💡 This configuration will daily compress the logs files, keeping the last 7 days logs and deleting the oldest ones. See this [logrotate](https://guide.debianizzati.org/index.php/Logrotate:_configurare_la_rotazione_automatica_dei_log) tutorial, and the `man logrotate` command.
+
+### Configure Services (dynamic configuration)
+This configuration enables both the [file](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/) provider and the [docker](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/docker/) provider.
+
+#### Docker provider
+Use labels in the service `docker-compose.yaml` file. See the example below.
+
+```yaml
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`example.${DUCKDNS_DOMAIN}.duckdns.org`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.tls=true"
+      - "traefik.http.routers.dashboard.tls.certresolver=duckdnsResolver"
+      - "traefik.http.routers.dashboard.tls.domains[0].main=${DUCKDNS_DOMAIN}.duckdns.org"
+      - "traefik.http.routers.dashboard.tls.domains[0].sans=*.${DUCKDNS_DOMAIN}.ccloudss.duckdns.org"
+```
+> [!NOTE]
+> Don't forget to add `DUCKDNS_DOMAIN` to the `.env` file.
+
+#### File provider
+See [Annex: Add custom dynamic configuration](#annex-add-custom-dynamic-configuration).
+
+> [!TIP]
+> You can find an exaple in `dynamic/example.yml`.
+
+
+---
+## DEPRECATED
 ### Install Traefik
 1. Go to the Traefik [releases](https://github.com/containous/traefik/releases) page, find the latest `linux_arm64` release. Download and extract
 
