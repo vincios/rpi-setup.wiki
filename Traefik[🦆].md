@@ -93,6 +93,19 @@ Traefik doesn't rotate log files by default, so we use `logrotate` to rotate the
 This configuration enables both the [file](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/) provider and the [docker](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/docker/) provider.
 
 #### Docker provider
+1. Add the service to the `proxy` network
+    ```yaml
+    services:
+      service:
+        networks: [netbird, app_network]
+    # ...
+    networks:
+      app_network:
+        name: app_network
+      proxy:
+        external: true
+    ```
+
 Use labels in the service `docker-compose.yaml` file. See the example below.
 
 ```yaml
