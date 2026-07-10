@@ -508,5 +508,6 @@ fi
 Copy the script in a `gh-download` file, then install it.
 
 ```bash
+chmod +x gh-download
 sudo install gh-download /usr/local/bin/
 ```
