@@ -443,3 +443,73 @@ Adapted from [here](https://www.duckdns.org/install.jsp?tab=pi).
     # Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
     COMPLETION_WAITING_DOTS="true
     ```
+
+## Download github.com repo folder 
+This is a very simple script to download a file or foldre in github.com repo given its url. For example, given the url
+`
+https://github.com/mrdoob/three.js/tree/dev/docs/pages
+`
+it will download the folder `docs/pages/` into the current directory.
+
+The script simply clone the repo into the `/tmp/repo` folder, then copies the requested folder. 
+
+> [!WARNING]
+> - This script is **very poorly optimized**. Don't use for large repositories.
+>
+> - Requires `git`.
+
+### Script
+```bash
+#!/bin/bash
+
+# Check the parameter
+if [ -z "$1" ]; then
+  echo "Error: No github URL."
+  echo "Use: $0 <url-github>"
+  exit 1
+fi
+
+URL="$1"
+
+# Define the regural expression to map the url
+# Group 1: USER   ([^/]+) -> take all until the next slash
+# Group 2: REPO   ([^/]+)
+# Group 3: BRANCH ([^/]+)
+# Group 4: PATH   (.*)    -> take all until the string end
+REGEX="^https://github\.com/([^/]+)/([^/]+)/(tree|blob)/([^/]+)/(.*)$"
+
+# Match the url with the regex
+if [[ $URL =~ $REGEX ]]; then
+  # BASH_REMATCH is a special array that contains match results
+  USER="${BASH_REMATCH[1]}"
+  REPO="${BASH_REMATCH[2]}"
+  TYPE="${BASH_REMATCH[3]}"
+  BRANCH="${BASH_REMATCH[4]}"
+  REPO_PATH="${BASH_REMATCH[5]}"
+
+  # Print the result
+  echo "USER=$USER"
+  echo "REPO=$REPO"
+  echo "TYPE=$TYPE"
+  echo "BRANCH=$BRANCH"
+  echo "PATH=$REPO_PATH"
+
+  # clone the repository in a temporary folder
+  git clone --branch=$BRANCH --progress "https://github.com/$USER/$REPO.git" /tmp/$REPO
+  # move the requested path
+  mv "/tmp/$REPO/$REPO_PATH" .
+  # delete the temporary repository
+  rm -rf /tmp/$REPO
+else
+  echo "Error: The URL doesn't match with the expected format."
+  echo "Expected format: https://github.com/USER/REPO/(tree|blob)/BRANCH/PATH/TO/FOLDER"
+  exit 1
+fi
+```
+
+### Install 
+Copy the script in a `gh-download` file, then install it.
+
+```bash
+sudo install gh-download /usr/local/bin/
+```
