@@ -6,6 +6,9 @@ Starting from [this](https://adapttive.com/blog/deploying-node-js-app-with-pm-2-
 ### Install
 Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Traefik) folder.
 
+> [!TIP]
+> Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
+
 1. Update the image version. See the [relases](https://github.com/traefik/traefik/releases) list to find the latest major version
     
     ```yaml
