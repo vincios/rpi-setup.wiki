@@ -24,7 +24,7 @@ References:
 - [Migrate from SQLite to PostgreSQL](https://docs.netbird.io/selfhosted/maintenance/scaling/migrate-sqlite-to-postgresql)
 
 
-1. Start with this [template]().
+1. Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Netbird).
    > [!TIP]
    > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
 
