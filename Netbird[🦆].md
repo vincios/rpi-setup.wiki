@@ -25,8 +25,9 @@ References:
 
 
 1. Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Netbird).
-   > [!TIP]
-   > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
+
+> [!TIP]
+> Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
 
 2. Set your domain in all the configuration files. 
    
@@ -36,15 +37,17 @@ References:
     find /path/to/netbird/folder/ -type f -exec sed -i -e 's|netbird.example.com|netbird.your.domain.com|g' {} \;
     ```
 
-    > [!NOTE]
-    > Netbird will be available to `netbird.your.domain.com`
+> [!NOTE]
+> Netbird will be available to `netbird.your.domain.com`
 
 3. Generate the database password
    1. Generate a random password, you can use any string
    2. Paste in a `secrets/pg_password.txt` file
-      > [!TIP]
-      > If you use `nano`, start it with the `-L` parameter, 
-      > otherwise it will add a new line character at the end of the file.
+      
+> [!TIP]
+> If you use `nano`, start it with the `-L` parameter, 
+> otherwise it will add a new line character at the end of the file.
+
    3. Paste into the `config.yaml` file, 
       at the `server.store.dsn`, `server.authStore.dns` and `server.activityStore.dsn` parameters.
 
@@ -54,6 +57,7 @@ References:
       ```bash
       openssl rand -base64 32 | sed "s/=//g"
       ```
+
    2. Paste into the `config.yaml` file, at the `server.authSecret` parameter
 
 5. Generate the datastore encryption key
@@ -62,6 +66,7 @@ References:
       ```bash
       openssl rand -base64 32
       ```
+
     2. Paste into the `config.yaml` file, 
         at the `server.store.encryptionKey` parameter
 
@@ -118,10 +123,10 @@ References:
 ### Configure the Routing Peers
 1. Create a [setup key](https://docs.netbird.io/manage/peers/register-machines-using-setup-keys)
 
-    > [!NOTE]
-    > *TL;DR*
-    >
-    > Create the setup key in the NetBird Management Dashboard under `Settings` → `Setup Keys` → `Create Key`
+> [!NOTE]
+> *TL;DR*
+>
+> Create the setup key in the NetBird Management Dashboard under `Settings` → `Setup Keys` → `Create Key`
 
 2. [Install](https://app.netbird.io/install) the netbird client
 3. Login with 
@@ -130,39 +135,39 @@ References:
     netbird up --management-url https://netbird.example.com --setup-key YOUR-SETUP-KEY --hostname "(OPTIONAL)" --allow-server-ssh --external-ip-map PUBLIC_IP/LOCAL_IP --extra-dns-labels OPTIONAL,COMMA,SEPARATED --interface-name OPTIONAL
     ```
 
-    > [!IMPORTANT]
-    > To use the `--extra-dns-labels` option make sure that `Allow Extra DNS Labels` option is enabled during the setup key creation.
+> [!IMPORTANT]
+> To use the `--extra-dns-labels` option make sure that `Allow Extra DNS Labels` option is enabled during the setup key creation.
 
-    > [!NOTE]
-    > **Note on `--external-ip-map` option**
-    > 
-    > Nebird could have some [issues](https://github.com/netbirdio/netbird/issues/5692) to advise the public IP of the peer. So to ensure more success to establish a P2P connection with the other peers we explicitly map public and private IP (see this [comment](https://github.com/netbirdio/netbird/issues/5692#issuecomment-4132382624)).
-    >
-    > If you have already enrolled the routing peer, follow this steps:
-    > 
-    > 1. Disconnect the routing peer
-    >     
-    >     ```bash
-    >     netbird down
-    >     ```
-    >     
-    > 2. Get the public ip
-    >     
-    >     ```bash
-    >     curl ident.me
-    >     # Output: 12.34.56.78
-    >     ```
-    >     
-    > 3. Start the client with the mapping configuration
-    >     
-    >     ```bash
-    >     netbird up --external-ip-map PUBLIC_IP/LOCAL_IP
-    >     # Example: netbird up --external-ip-map 12.34.56.78/192.168.133.140
-    >     ```
-    >     
-    >     You need to do this only once, as netbird automatically writes this configuration back to it's json file, so it will automatically use these settings next time it is launched. 
-    >     
-    >     Next times you can start with `netbird up` as usual.
+> [!NOTE]
+> **Note on `--external-ip-map` option**
+> 
+> Nebird could have some [issues](https://github.com/netbirdio/netbird/issues/5692) to advise the public IP of the peer. So to ensure more success to establish a P2P connection with the other peers we explicitly map public and private IP (see this [comment](https://github.com/netbirdio/netbird/issues/5692#issuecomment-4132382624)).
+>
+> If you have already enrolled the routing peer, follow this steps:
+> 
+> 1. Disconnect the routing peer
+>     
+>     ```bash
+>     netbird down
+>     ```
+>     
+> 2. Get the public ip
+>     
+>     ```bash
+>     curl ident.me
+>     # Output: 12.34.56.78
+>     ```
+>     
+> 3. Start the client with the mapping configuration
+>     
+>     ```bash
+>     netbird up --external-ip-map PUBLIC_IP/LOCAL_IP
+>     # Example: netbird up --external-ip-map 12.34.56.78/192.168.133.140
+>     ```
+>     
+>     You need to do this only once, as netbird automatically writes this configuration back to it's json file, so it will automatically use these settings next time it is launched. 
+>     
+>     Next times you can start with `netbird up` as usual.
 
 4. [Configure the Network and add the routing peer](https://docs.netbird.io/manage/networks#concepts)
 
