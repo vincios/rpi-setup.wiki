@@ -1,0 +1,202 @@
+## Overview
+NetBird is an open source platform consisting of a collection of components, responsible for handling peer-to-peer connections, tunneling, authentication, and network management (IPs, keys, ACLs, etc).
+
+It uses open-source technologies like WireGuard®, Pion ICE (WebRTC), Coturn, and software developed by NetBird to make secure private networks deployment and management simple.
+
+NetBird relies on four components - Client application (or agent), Management, Signal and Relay services.
+
+
+## Install
+> [!CAUTION]
+> **Prerequisites**
+> 
+> This guide assumes that you have already followed the [Traefik](Traefik[🦆]) guide. In particular, 
+> - Traefik must be installed and correctly configured
+> - Traefik have a certificate resolver named `duckdnsResolver`
+> - There is a network called `proxy` where Traefik lives
+> 
+> Edit the `docker-compose.yml` file to change this.
+
+References: 
+- [Self-Host Quickstart Guide](https://docs.netbird.io/selfhosted/selfhosted-quickstart)
+- [Set Up External Relay Servers](https://docs.netbird.io/selfhosted/maintenance/scaling/set-up-external-relays)
+- [Set Up Reverse Proxy](https://docs.netbird.io/selfhosted/migration/enable-reverse-proxy)
+- [Migrate from SQLite to PostgreSQL](https://docs.netbird.io/selfhosted/maintenance/scaling/migrate-sqlite-to-postgresql)
+
+
+1. Start with this [template]().
+   > [!TIP]
+   > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
+
+2. Set your domain in all the configuration files. 
+   
+   You can use this convenience command
+
+    ```bash
+    find /path/to/netbird/folder/ -type f -exec sed -i -e 's|netbird.example.com|netbird.your.domain.com|g' {} \;
+    ```
+
+    > [!NOTE]
+    > Netbird will be available to `netbird.your.domain.com`
+
+3. Generate the database password
+   1. Generate a random password, you can use any string
+   2. Paste in a `secrets/pg_password.txt` file
+      > [!TIP]
+      > If you use `nano`, start it with the `-L` parameter, 
+      > otherwise it will add a new line character at the end of the file.
+   3. Paste into the `config.yaml` file, 
+      at the `server.store.dsn`, `server.authStore.dns` and `server.activityStore.dsn` parameters.
+
+4. Generate the auth secret key
+   1. Generate a random key
+      
+      ```bash
+      openssl rand -base64 32 | sed "s/=//g"
+      ```
+   2. Paste into the `config.yaml` file, at the `server.authSecret` parameter
+
+5. Generate the datastore encryption key
+   1. Generate a random key 
+      
+      ```bash
+      openssl rand -base64 32
+      ```
+    2. Paste into the `config.yaml` file, 
+        at the `server.store.encryptionKey` parameter
+
+6. Optionally, change the `NB_PROXY_DOMAIN` into the `proxy.env` file
+
+7. Start the database service and create missing database
+    
+    ```bash
+    docker compose pull database
+    docker compose up -d database
+    
+    # Create the Auth Database
+    docker exec netbird-database psql -U postgres -c "CREATE DATABASE netbird_auth;"
+    
+    # Create the Activity Database
+    docker exec netbird-database psql -U postgres -c "CREATE DATABASE netbird_events;"
+    ```
+    
+8. First Run
+    
+    ```bash
+    docker compose pull
+    docker compose up -d dashboard netbird-server
+    ```
+    
+9.  Create a proxy token
+    
+    ```bash
+    docker exec -it netbird-server /go/bin/netbird-server token create --name "MY-Proxy" --config /etc/netbird/config.yaml
+    ```
+    
+    1. Paste in `proxy.env`, under `NB_PROXY_TOKEN`
+
+10. Enable proxy
+    
+    ```bash
+    # Pull the new image
+    docker compose pull proxy
+    
+    # Start the proxy alongside existing services
+    docker compose up -d
+    
+    # Verify all services are running
+    docker compose ps
+    
+    # Check proxy logs
+    docker compose logs -f proxy
+    ```
+    
+11. Start the onboarding process
+12. Configure the Routing Peers (see below)
+
+
+### Configure the Routing Peers
+1. Create a [setup key](https://docs.netbird.io/manage/peers/register-machines-using-setup-keys)
+
+    > [!NOTE]
+    > *TL;DR*
+    >
+    > Create the setup key in the NetBird Management Dashboard under `Settings` → `Setup Keys` → `Create Key`
+
+2. [Install](https://app.netbird.io/install) the netbird client
+3. Login with 
+
+    ```bash
+    netbird up --management-url https://netbird.example.com --setup-key YOUR-SETUP-KEY --hostname "(OPTIONAL)" --allow-server-ssh --external-ip-map PUBLIC_IP/LOCAL_IP --extra-dns-labels OPTIONAL,COMMA,SEPARATED --interface-name OPTIONAL
+    ```
+
+    > [!IMPORTANT]
+    > To use the `--extra-dns-labels` option make sure that `Allow Extra DNS Labels` option is enabled during the setup key creation.
+
+    > [!NOTE]
+    > **Note on `--external-ip-map` option**
+    > 
+    > Nebird could have some [issues](https://github.com/netbirdio/netbird/issues/5692) to advise the public IP of the peer. So to ensure more success to establish a P2P connection with the other peers we explicitly map public and private IP (see this [comment](https://github.com/netbirdio/netbird/issues/5692#issuecomment-4132382624)).
+    >
+    > If you have already enrolled the routing peer, follow this steps:
+    > 
+    > 1. Disconnect the routing peer
+    >     
+    >     ```bash
+    >     netbird down
+    >     ```
+    >     
+    > 2. Get the public ip
+    >     
+    >     ```bash
+    >     curl ident.me
+    >     # Output: 12.34.56.78
+    >     ```
+    >     
+    > 3. Start the client with the mapping configuration
+    >     
+    >     ```bash
+    >     netbird up --external-ip-map PUBLIC_IP/LOCAL_IP
+    >     # Example: netbird up --external-ip-map 12.34.56.78/192.168.133.140
+    >     ```
+    >     
+    >     You need to do this only once, as netbird automatically writes this configuration back to it's json file, so it will automatically use these settings next time it is launched. 
+    >     
+    >     Next times you can start with `netbird up` as usual.
+
+4. [Configure the Network and add the routing peer](https://docs.netbird.io/manage/networks#concepts)
+
+
+### Clients Troubleshooting
+#### Arch
+On Arch systems don't use the official installation script, because it doesn't use any package manager (like pacman) but it barely copies the binary files in `/usr/bin`. So, you have to manually update launching the script. 
+
+Instead, use the AUR packages.
+
+```bash
+yay -S netbird netbird-ui
+sudo netbird service install
+sudo systemctl enable --now netbird
+```
+
+> [!TIP]
+> If you have already installed netbird with the official script, uninstall with this commands
+>
+> ```bash
+> # uninstall the service
+> sudo netbird service stop
+> sudo netbird service uninstall
+> # kill the ui
+> sudo pkill -f netbird-ui
+> # remove the binaries
+> sudo rm /usr/local/bin/netbird
+> sudo rm /usr/local/bin/netbird-ui
+> sudo rm /usr/bin/netbird
+> sudo rm /usr/bin/netbird-ui
+> # remove system configuration files
+> sudo rm -rf /etc/netbird
+> sudo rm -rf /var/lib/netbird
+> sudo rm -rf /var/log/netbird
+> # (Optional) Remove user configuration files
+> rm -rf ~/.netbird
+> ```
