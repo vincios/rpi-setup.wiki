@@ -167,6 +167,70 @@ References:
 4. [Configure the Network and add the routing peer](https://docs.netbird.io/manage/networks#concepts)
 
 
+### Add Crowdsec to the Reverse Proxy
+References:
+- [Netbird Reverse Proxy Setup](https://docs.netbird.io/selfhosted/migration/enable-reverse-proxy#step-7-optional-enable-crowd-sec-ip-reputation)
+- [Netbird CrowdSec IP Reputation](https://docs.netbird.io/selfhosted/maintenance/crowdsec)
+
+> [!CAUTION]
+> **Prerequisites**
+>
+> This guide assumes that you have already followed the [Crowdsec](Traefik) guide.
+
+1. Add `netbird` network to the Crowdsec's compose file
+
+    Edit the **Crowdsec `docker-compose.yml`** as follow
+
+    ```yaml
+    services:
+      crowdsec:
+        ...
+        # add the 'netbird' network to the service's networks list
+        networks: [netbird, ...]
+
+    # declare the 'netbird' network as external
+    networks:
+      netbird:
+        external: true
+    ```
+    Then restart the `crowdsec` containers.
+
+2. Register the `netbird-proxy` remediation component (bouncer)
+
+    ```bash
+    docker compose exec crowdsec cscli bouncers add netbird-proxy -o raw
+    ```
+
+    This prints a single API key. Copy it.
+
+3. Configure the Netbird reverse proxy
+
+    Paste these lines to the **Netbird `proxy.env`** file
+
+    ```ini
+    NB_PROXY_CROWDSEC_API_URL=http://crowdsec:8080
+    NB_PROXY_CROWDSEC_API_KEY=<bouncer-api-key-from-above>
+    ```
+
+4. Restart the proxy and verify the connection in the proxy log
+
+    ```bash
+    docker compose up -d proxy
+    docker compose logs proxy | grep -i crowdsec
+    ```
+
+    You should see `CrowdSec bouncer synced initial decisions` once the LAPI connection is established. 
+    
+    **Note**: This message may not appear until at least one service with Crowdsec enabled has been configured.
+
+5. Enable per service
+
+    CrowdSec must be enabled individually on each service through the dashboard under the `Access Control` tab. Set the CrowdSec mode to `enforce` or `observe`.
+
+> [!CAUTION]
+> In `enforce` mode, if the bouncer has not completed its initial sync with the LAPI, all connections to that service will be denied. This is by design (fail-closed). If you want to avoid this during initial rollout, start with observe mode.
+
+
 ### Clients Troubleshooting
 #### Arch
 On Arch systems don't use the official installation script, because it doesn't use any package manager (like pacman) but it barely copies the binary files in `/usr/bin`. So, you have to manually update launching the script. 
