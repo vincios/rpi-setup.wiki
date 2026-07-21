@@ -235,6 +235,9 @@ References:
 > [!CAUTION]
 > In `enforce` mode, if the bouncer has not completed its initial sync with the LAPI, all connections to that service will be denied. This is by design (fail-closed). If you want to avoid this during initial rollout, start with observe mode.
 
+### Proxy Troubleshooting
+#### Crowdsec bouncer not blocking
+This may be because the PROXY protocol is not properly configured. To verify, go to `Reverse Proxy` → `Access Logs`. If for each request the `Location/IP` columns shows the Traefik IP instead of the actual soruce IP, then see this [issue](https://github.com/netbirdio/netbird/issues/6059#issuecomment-4371982603).
 
 ### Clients Troubleshooting
 #### Arch
