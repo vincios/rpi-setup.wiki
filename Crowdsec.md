@@ -117,20 +117,20 @@ Follow the official [detection checks](https://docs.crowdsec.net/u/getting_start
 ### Useful commands
 ```bash
 # Show metrics
-docker compose exec crowdsec cscli metrics
+docker exec crowdsec cscli metrics
 
 # Show bouncer metrics
-docker compose exec crowdsec scli metrics show bouncers
+docker exec crowdsec cscli metrics show bouncers
 
 # Inspect the container logs for alerts/decisions (run in the crowdsec docker folder)
-docker compose logs -f | grep -i "performed\|ban on Ip" 
+docker logs -f | grep -i "performed\|ban on Ip" 
 
 # List current decisions
-docker compose exec crowdsec cscli decisions list
+docker exec crowdsec cscli decisions list
 
 # Ban an IP for 1 hour (for testing)
-docker compose exec crowdsec cscli decisions add --ip 1.2.3.4 --duration 1h --reason "manual test"
+docker exec crowdsec cscli decisions add --ip 1.2.3.4 --duration 1h --reason "manual test"
 
 # Remove all decisions for an IP
-docker compose exec crowdsec cscli decisions delete --ip 1.2.3.4
+docker exec crowdsec cscli decisions delete --ip 1.2.3.4
 ```
