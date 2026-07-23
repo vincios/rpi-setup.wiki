@@ -23,7 +23,7 @@ References:
 - [Configuring CrowdSec with Traefik by LRVT](https://blog.lrvt.de/configuring-crowdsec-with-traefik/#introduction-to-crowdsec)
 
 #### 1. Docker Compose
-1. Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Crowdsec).
+Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Crowdsec).
 
 > [!TIP]
 > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
@@ -34,6 +34,7 @@ References:
     ```bash
     docker compose up -d
     ```
+
 #### 2. Optional configuration
 1. Enable exponential banning
     
