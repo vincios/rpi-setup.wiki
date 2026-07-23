@@ -43,26 +43,7 @@ References:
 
     Follow this [guide](https://blog.lrvt.de/enhancing-crowdsec/)
 
-#### 3. Enroll Security Engine
-> [!NOTE]
-> This part is optional.
-
-1. Go to [app.crowdsec.net](https://app.crowdsec.net/) and login/register
-2. Click on the `+` → `Enroll a Sec.Engine` button in the top right corner and copy your enroll key
-3. Run the enroll command
-
-    ```bash
-    docker exec crowdsec cscli console enroll YOUR-ENROLL-KEY
-    ```
-
-4. Go back to CrowdSec's web console and approve the new security engine added to your cloud account
-5. Restart the container
-    
-    ```bash
-    docker compose up -d --force-recreate
-    ```
-
-#### 4. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
+#### 3. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
 1. Add Crowdsec repositories to your apt sources
 
     ```bash
@@ -105,6 +86,25 @@ References:
 
     ```bash
     docker exec crowdsec cscli bouncer list
+    ```
+
+#### 4. Enroll Security Engine
+> [!NOTE]
+> This part is optional.
+
+1. Go to [app.crowdsec.net](https://app.crowdsec.net/) and login/register
+2. Click on the `+` → `Enroll a Sec.Engine` button in the top right corner and copy your enroll key
+3. Run the enroll command
+
+    ```bash
+    docker exec crowdsec cscli console enroll YOUR-ENROLL-KEY
+    ```
+
+4. Go back to CrowdSec's web console and approve the new security engine added to your cloud account
+5. Restart the container
+    
+    ```bash
+    docker compose up -d --force-recreate
     ```
 
 #### 5. Test
