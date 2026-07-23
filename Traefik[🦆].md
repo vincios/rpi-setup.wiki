@@ -3,7 +3,7 @@ Traefik is designed to run in docker and auto discover the services by its [prov
 
 Starting from [this](https://adapttive.com/blog/deploying-node-js-app-with-pm-2-and-traefik/) guide, we will skip the node part and change the acme configuration to work with Duckdns.
 
-### Install
+## Install
 Start with this [template](https://github.com/vincios/rpi-setup/tree/main/General/Traefik) folder.
 
 > [!TIP]
@@ -92,15 +92,15 @@ Traefik doesn't rotate log files by default, so we use `logrotate` to rotate the
 
     💡 This configuration will daily compress the logs files, keeping the last 7 days logs and deleting the oldest ones. See this [logrotate](https://guide.debianizzati.org/index.php/Logrotate:_configurare_la_rotazione_automatica_dei_log) tutorial, and the `man logrotate` command.
 
-### Configure Services (dynamic configuration)
+## Configure Services (dynamic configuration)
 This configuration enables both the [file](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/file/) provider and the [docker](https://doc.traefik.io/traefik/reference/routing-configuration/other-providers/docker/) provider.
 
-#### Docker provider
+### Docker provider
 1. Add the service to the `proxy` network
     ```yaml
     services:
       service:
-        networks: [netbird, app_network]
+        networks: [app_network, proxy]
     # ...
     networks:
       app_network:
@@ -125,12 +125,213 @@ Use labels in the service `docker-compose.yaml` file. See the example below.
 > [!NOTE]
 > Don't forget to add `DUCKDNS_DOMAIN` to the `.env` file.
 
-#### File provider
+### File provider
 See [Annex: Add custom dynamic configuration](#annex-add-custom-dynamic-configuration).
 
 > [!TIP]
 > You can find an exaple in `dynamic/example.yml`.
 
+
+## Add Crowdsec
+References:
+- [Crowdsec Bouncer Traefik Plugin](https://plugins.traefik.io/plugins/6335346ca4caa9ddeffda116/crowdsec-bouncer-traefik-plugin)
+- [CrowdSec WAF QuickStart for Traefik](https://docs.crowdsec.net/docs/next/appsec/quickstart/traefik)
+- [Configuring CrowdSec with Traefik by LRVT](https://blog.lrvt.de/configuring-crowdsec-with-traefik/#configuring-traefik)
+
+> [!CAUTION]
+> **Prerequisites**
+>
+> This guide assumes that you have already followed the [Crowdsec](Crowdsec) guide.
+
+
+### 1. Configure Crowdsec
+1. Add the `proxy` network to the Crowdsec's compose file
+
+    Edit the **Crowdsec `docker-compose.yml`** as follow
+
+    ```yaml
+    services:
+      crowdsec:
+        ...
+        # add the 'proxy' network to the service's networks list
+        networks: [proxy, ...]
+
+    # declare the 'proxy' network as external
+    networks:
+      proxy:
+        external: true
+    ```
+
+2. Add the `crowdsecurity/traefik` collection to the `COLLECTIONS` environment variable
+
+3. Add the `TRAEFIK_LOGS_FOLDER` environment variable to the **Crowdsec `.env`** file and point it to the folder where the `access.log` file resides
+
+4. Create the `crowdsec/acquis.d/traefik.yaml` file and ensure that it reflects this content
+
+    ```yaml
+    poll_without_inotify: false
+    filenames:
+      - /var/log/traefik/*.log
+    labels:
+      type: traefik
+    ```
+
+5. Register the `traefik-bouncer` bouncer
+
+    ```bash
+    docker exec crowdsec cscli bouncers add traefik-bouncer -o raw
+    ```
+   
+  This prints a single API key. Copy it.
+
+
+### 2. Configure Traefik   
+
+#### Static configuration
+Edit the **static** configuration file (`static.yaml`) as follow
+
+1. Configure the `accessLog` entry as follow
+
+    ```yaml
+    accessLog:
+      filePath: "/var/log/traefik/access.log"
+      format: json
+      filters:
+        statusCodes:
+          - "200-299" # log successful http requests
+          - "400-599" # log failed http requests
+      # collect logs as in-memory buffer before writing into log file
+      bufferingSize: 0
+      fields:
+        headers:
+          defaultMode: drop # drop all headers per default
+          names:
+              User-Agent: keep # log user agent strings
+    ```
+
+> [!NOTE]
+> **Explaination of the settings above**
+> As you can see we change the log type to json to speedup the parsing of the file for the CrowdSec parser.
+> 
+> We log successful (200-299) and unsuccessful (400-599) HTTP requests and disable the buffering. This ensures that CrowdSec can act upon the logs instantly with no time delay.
+>
+> Moreover, we include the user-agent string in the logs. This helps CrowdSec to identify bad bots and block threat actors using known hacking tooling (nmap, gobuster, sqlmap etc.).
+
+2. Add the [Crowdsec Bouncer Traefik Plugin](https://plugins.traefik.io/plugins/6335346ca4caa9ddeffda116/crowdsec-bouncer-traefik-plugin) definition
+    
+    ```yaml
+    # Static configuration
+
+    experimental:
+      plugins:
+        bouncer:
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          version: vX.Y.Z # Find latest version on the plugin web page
+    ```
+
+#### Dynamic configuration
+
+Edit the `dynamic/middlewares.yml` and paste these lines
+
+> [!NOTE]
+> The `crowdsec` middleware defines various configuration settings for the CrowdSec bouncer. If you want to read up on them, please refer to the [official documentation](https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin?tab=readme-ov-file#variables).
+
+```yaml    
+  crowdsec:
+    plugin:
+      bouncer:
+        enabled: true
+        defaultDecisionSeconds: 60
+        crowdsecMode: live
+        crowdsecAppsecEnabled: false # <--- here you can enable appsec waf
+        crowdsecAppsecHost: crowdsec:7422
+        crowdsecAppsecFailureBlock: true
+        crowdsecAppsecUnreachableBlock: true
+        crowdsecLapiKey: FIXME-LAPI-KEY # <--- replace this
+        crowdsecLapiHost: crowdsec:8080
+        crowdsecLapiScheme: http
+        crowdsecLapiTLSInsecureVerify: false
+        forwardedHeadersTrustedIPs:
+          # private class ranges
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+        clientTrustedIPs:
+          # private class ranges
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+```
+
+> [!IMPORTANT]
+> Replace the `FIXME-LAPI-KEY` string with the actual Bouncer API Token generated above.
+
+> [!TIP]
+> As you can see, we always trust connections coming from the local LAN network. Those IP addresses or network ranges will not be blocked or banned by CrowdSec.
+>
+> If you have a configured a private VPN (like Netbird), then you could also add the vpn's IP CIDR range to `forwardedHeadersTrustedIPs` and `clientTrustedIPs`.
+
+
+### 3. Add the Crowdsec middleware to your services
+You may protect individual web services only (via labels) or everything in total (via static entrypoint config).
+
+#### Individually per service via dynamic configuration
+Simply add the `crowdsec@file` middleware to the service.
+
+**Docker provider**: whoami example
+```yaml
+  whoami:
+    image: traefik/whoami
+    container_name: whoami-crowdsec-test
+    command:
+       - --name=whoami
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.whoami.rule=Host(`whoami.example.com`)
+      - traefik.http.routers.whoami.service=whoami
+      - traefik.http.services.whoami.loadbalancer.server.port=80
+      - traefik.http.routers.whoami.middlewares=crowdsec@file  # enable the crowdsec middleware
+
+networks:
+  proxy:
+    external: true
+```
+
+**File provider**: dashboard example
+```yaml
+http:
+  routers:
+    api-http:
+      rule: Host(`raspberrypi.local`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))
+      priority: 1
+      entrypoints:
+        - web
+        - websecure
+      service: api@internal
+      middlewares:
+        - authentication
+        - crowdsec  # enable the crowdsec middleware
+```
+
+#### Generally via Entrypoint Middleware
+To do so, open your static configuration file of Traefik (`static.yml`) and add the CrowdSec middleware at the entrypoint level.
+
+```yaml
+entryPoints:
+  ...
+  websecure:
+    address: ":443"
+    ...
+    http:
+      middlewares:
+        - crowdsec@file  # enable the crowdsec middleware
+```
+
+### 4. Test
+Follow the official [detection checks](https://docs.crowdsec.net/u/getting_started/health_check/#-detection-checks) guide.
 
 ---
 ## DEPRECATED
