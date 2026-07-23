@@ -29,10 +29,7 @@ References:
 > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
 >
 
-> [!TIP]
-> You can safely delete the `crowdsec/dummy` file.
-
-2. Run the container
+1. Run the container
 
     ```bash
     docker compose up -d
@@ -86,12 +83,13 @@ References:
 
     This prints a single API key. Copy it.
 
-4. Edit the `crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` file and paste the bouncer API key 
+4. Edit the local `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` file and paste the bouncer API key 
 
     ```yaml
+    ...
     api_url: http://127.0.0.1:8080/
-    api_key: <your_api_key>
-    mode: nftables
+    api_key: <API_KEY>
+    ...
     ```
 
 > [!TIP]
@@ -123,6 +121,8 @@ docker compose exec crowdsec cscli metrics
 # Show bouncer metrics
 docker compose exec crowdsec scli metrics show bouncers
 
+# Inspect the container logs for alerts/decisions (run in the crowdsec docker folder)
+docker compose logs -f | grep -i "performed\|ban on Ip" 
 
 # List current decisions
 docker compose exec crowdsec cscli decisions list
