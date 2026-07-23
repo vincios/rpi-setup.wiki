@@ -180,7 +180,7 @@ References:
 > [!CAUTION]
 > **Prerequisites**
 >
-> This guide assumes that you have already followed the [Crowdsec](Traefik) guide.
+> This guide assumes that you have already followed the [Crowdsec](Crowdsec) guide.
 
 1. Add `netbird` network to the Crowdsec's compose file
 
@@ -200,6 +200,9 @@ References:
     ```
     Then restart the `crowdsec` containers.
 
+> [!TIP]
+> If you have already followed the [Traefik](Traefik[🦆]) and [Crowdsec](#Crowdsec) guides, then this point is optional since `netbird`, `traefik` and `crowdsec` all belongs to the same `proxy` network.
+
 2. Register the `netbird-proxy` remediation component (bouncer)
 
     ```bash
@@ -216,6 +219,9 @@ References:
     NB_PROXY_CROWDSEC_API_URL=http://crowdsec:8080
     NB_PROXY_CROWDSEC_API_KEY=<bouncer-api-key-from-above>
     ```
+
+> [!IMPORTANT]
+> Replace the `<bouncer-api-key-from-above>` string with the actual Bouncer API key generated above.
 
 4. Restart the proxy and verify the connection in the proxy log
 
