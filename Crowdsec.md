@@ -37,38 +37,14 @@ References:
     ```bash
     docker compose up -d
     ```
+#### 2. Optional configuration
+1. Enable exponential banning
+    
+    Open the `crowdsec/profiles.yaml` and uncomment the `duration_expr` line
 
-#### 2. Configure Log Parsing
-Open the `crowdsec/acquis.yaml` file and ensure that it reflects this content
+2. Add `crowdsec-blocklist-import` to import additional external blocklists
 
-```yaml
-filenames:
- - /var/log/auth.log
- - /var/log/syslog
-labels:
-  type: syslog
----
-poll_without_inotify: false
-filenames:
-  - /var/log/traefik/*.log
-labels:
-  type: traefik
----
-listen_addr: 0.0.0.0:7422
-appsec_config: crowdsecurity/appsec-default
-name: myAppSecComponent
-source: appsec
-labels:
-  type: appsec
-```
-> [!NOTE]
-> CrowdSec files are typically access restricted (644) by the root user. So make sure to edit the file as root (sudo) or adjust the permissions accordingly with chmod/chown. 
-
-Then restart the container
-
-```bash
-docker compose up -d --force-recreate
-```
+    Follow this [guide](https://blog.lrvt.de/enhancing-crowdsec/)
 
 #### 3. Enroll Security Engine
 > [!NOTE]
@@ -84,9 +60,70 @@ docker compose up -d --force-recreate
 
 4. Go back to CrowdSec's web console and approve the new security engine added to your cloud account
 5. Restart the container
+    
+    ```bash
+    docker compose up -d --force-recreate
+    ```
+
+#### 4. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
+1. Add Crowdsec repositories to your apt sources
+
+    ```bash
+    curl -s https://install.crowdsec.net | sudo sh
+    ```
+
+2. Install the nftables firewall bouncer
+
+    ```bash
+    sudo apt install crowdsec-firewall-bouncer-nftables
+    ```
+
+3. Register the `firewall-bouncer` bouncer
+
+    ```bash
+    docker exec crowdsec cscli bouncer add firewall-bouncer
+    ```
+
+    This prints a single API key. Copy it.
+
+4. Edit the `crowdsec/bouncers/crowdsec-firewall-bouncer.yaml` file and paste the bouncer API key 
+
+    ```yaml
+    api_url: http://127.0.0.1:8080/
+    api_key: <your_api_key>
+    mode: nftables
+    ```
+
+> [!TIP]
+> Check the [Configuration Reference](https://docs.crowdsec.net/u/bouncers/firewall/#configuration-reference) to see all the available options
+
+5. Restart the service
+
+    ```bash
+    sudo service crowdsec-firewall-bouncer restart
+    ```
+
+6. Confirm new bouncer 'firewall-bouncer' is active
+
+    ```bash
+    docker exec crowdsec cscli bouncer list
+    ```
+
+#### 5. Test
+Follow the official [detection checks](https://docs.crowdsec.net/u/getting_started/health_check/#-detection-checks) guide.
+
+> [!NOTE]
+> At this point you should only perform a SSH detection test
 
 ### Useful commands
 ```bash
+# Show metrics
+docker compose exec crowdsec cscli metrics
+
+# Show bouncer metrics
+docker compose exec crowdsec scli metrics show bouncers
+
+
 # List current decisions
 docker compose exec crowdsec cscli decisions list
 
