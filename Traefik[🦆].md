@@ -188,7 +188,11 @@ References:
    
   This prints a single API key. Copy it.
 
+6. Restart the crowdsec container
 
+    ```bash
+    docker compose up -d --force-recreate
+    ```
 ### 2. Configure Traefik   
 
 #### Static configuration
