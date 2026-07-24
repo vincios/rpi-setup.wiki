@@ -129,7 +129,7 @@ Use labels in the service `docker-compose.yaml` file. See the example below.
 See [Annex: Add custom dynamic configuration](#annex-add-custom-dynamic-configuration).
 
 > [!TIP]
-> You can find an exaple in `dynamic/example.yml`.
+> You can find an exaple in `dynamic/new-service.yml.example`.
 
 
 ## Add Crowdsec
@@ -166,6 +166,10 @@ References:
 
 3. Add the `TRAEFIK_LOGS_FOLDER` environment variable to the **Crowdsec `.env`** file and point it to the folder where the `access.log` file resides
 
+> [!TIP]
+> You can use environment variables (like `$HOME`)
+
+
 4. Create the `crowdsec/acquis.d/traefik.yaml` file and ensure that it reflects this content
 
     ```yaml
@@ -179,7 +183,7 @@ References:
 5. Register the `traefik-bouncer` bouncer
 
     ```bash
-    docker exec crowdsec cscli bouncers add traefik-bouncer -o raw
+    docker exec crowdsec cscli bouncers add traefik-bouncer
     ```
    
   This prints a single API key. Copy it.
@@ -200,18 +204,21 @@ Edit the **static** configuration file (`static.yaml`) as follow
         statusCodes:
           - "200-299" # log successful http requests
           - "400-599" # log failed http requests
-      # collect logs as in-memory buffer before writing into log file
+      # disable collect logs as in-memory buffer before writing into log file
       bufferingSize: 0
       fields:
         headers:
-          defaultMode: drop # drop all headers per default
+          # drop all headers per default
+          defaultMode: drop
           names:
-              User-Agent: keep # log user agent strings
+            # keep only user agent strings
+            User-Agent: keep
     ```
 
 > [!NOTE]
 > **Explaination of the settings above**
-> As you can see we change the log type to json to speedup the parsing of the file for the CrowdSec parser.
+> 
+> As you can see, we change the log type to json to speedup the parsing of the file for the CrowdSec parser.
 > 
 > We log successful (200-299) and unsuccessful (400-599) HTTP requests and disable the buffering. This ensures that CrowdSec can act upon the logs instantly with no time delay.
 >
@@ -231,36 +238,39 @@ Edit the **static** configuration file (`static.yaml`) as follow
 
 #### Dynamic configuration
 
-Edit the `dynamic/middlewares.yml` and paste these lines
+Edit the `dynamic/middlewares.yml` and add these lines
 
 > [!NOTE]
 > The `crowdsec` middleware defines various configuration settings for the CrowdSec bouncer. If you want to read up on them, please refer to the [official documentation](https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin?tab=readme-ov-file#variables).
 
-```yaml    
-  crowdsec:
-    plugin:
-      bouncer:
-        enabled: true
-        defaultDecisionSeconds: 60
-        crowdsecMode: live
-        crowdsecAppsecEnabled: false # <--- here you can enable appsec waf
-        crowdsecAppsecHost: crowdsec:7422
-        crowdsecAppsecFailureBlock: true
-        crowdsecAppsecUnreachableBlock: true
-        crowdsecLapiKey: FIXME-LAPI-KEY # <--- replace this
-        crowdsecLapiHost: crowdsec:8080
-        crowdsecLapiScheme: http
-        crowdsecLapiTLSInsecureVerify: false
-        forwardedHeadersTrustedIPs:
-          # private class ranges
-          - 10.0.0.0/8
-          - 172.16.0.0/12
-          - 192.168.0.0/16
-        clientTrustedIPs:
-          # private class ranges
-          - 10.0.0.0/8
-          - 172.16.0.0/12
-          - 192.168.0.0/16
+```yaml
+http:
+  middlewares:
+    ...
+    crowdsec:
+      plugin:
+        bouncer:
+          enabled: true
+          defaultDecisionSeconds: 60
+          crowdsecMode: live
+          crowdsecAppsecEnabled: false # <--- here you can enable appsec waf
+          crowdsecAppsecHost: crowdsec:7422
+          crowdsecAppsecFailureBlock: true
+          crowdsecAppsecUnreachableBlock: true
+          crowdsecLapiKey: FIXME-LAPI-KEY # <--- replace this
+          crowdsecLapiHost: crowdsec:8080
+          crowdsecLapiScheme: http
+          crowdsecLapiTLSInsecureVerify: false
+          forwardedHeadersTrustedIPs:
+            # private class ranges
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+          clientTrustedIPs:
+            # private class ranges
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
 ```
 
 > [!IMPORTANT]
@@ -331,7 +341,13 @@ entryPoints:
 ```
 
 ### 4. Test
-Follow the official [detection checks](https://docs.crowdsec.net/u/getting_started/health_check/#-detection-checks) guide.
+1. Restart the docker container
+
+    ```bash
+    docker compose up -d --force-recreate
+    ```
+
+2. Follow the official [detection checks](https://docs.crowdsec.net/u/getting_started/health_check/#-detection-checks) guide.
 
 ---
 ## DEPRECATED
