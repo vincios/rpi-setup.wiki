@@ -42,12 +42,10 @@ References:
 
 3. Generate the database password
    1. Generate a random password, you can use any string
-   2. Paste in a `secrets/pg_password.txt` file
-      
-> [!TIP]
-> If you use `nano`, start it with the `-L` parameter, 
-> otherwise it will add a new line character at the end of the file.
-
+   2. Paste in a `secrets/pg_password.txt` file  
+        > [!TIP]
+        > If you use `nano`, start it with the `-L` parameter, 
+        > otherwise it will add a new line character at the end of the file.
    3. Paste into the `config.yaml` file, 
       at the `server.store.dsn`, `server.authStore.dns` and `server.activityStore.dsn` parameters.
 
@@ -201,12 +199,12 @@ References:
     Then restart the `crowdsec` containers.
 
 > [!TIP]
-> If you have already followed the [Traefik](Traefik[🦆]) and [Crowdsec](#Crowdsec) guides, then this point is optional since `netbird`, `traefik` and `crowdsec` all belongs to the same `proxy` network.
+> If you have already followed the [Traefik](Traefik[🦆]) and [Crowdsec](#Crowdsec) guides, then this point may be optional since `netbird`, `traefik` and `crowdsec` already belongs to the same `proxy` network.
 
 2. Register the `netbird-proxy` remediation component (bouncer)
 
     ```bash
-    docker compose exec crowdsec cscli bouncers add netbird-proxy -o raw
+    docker compose exec crowdsec cscli bouncers add netbird-proxy
     ```
 
     This prints a single API key. Copy it.
