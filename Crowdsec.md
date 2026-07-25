@@ -42,7 +42,30 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 
 2. Add `crowdsec-blocklist-import` to import additional external blocklists
 
-    Follow this [guide](https://blog.lrvt.de/enhancing-crowdsec/)
+    Follow the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist-import#quickstart) guide.
+
+    **Preconfigured docker compose snippet**
+
+    ```yaml
+    # additional blocklist importer
+    blocklist-import:
+        image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:latest
+        container_name: crowdsec-blocklist-import
+        restart: unless-stopped
+        networks: [crowdsec]
+        depends_on:
+           - crowdsec
+        environment:
+           - CROWDSEC_LAPI_URL=http://crowdsec:8080
+           - CROWDSEC_LAPI_KEY=YOUR_BOUNCER_KEY
+           - CROWDSEC_MACHINE_ID=blocklist-import
+           - CROWDSEC_MACHINE_PASSWORD=SecurePassword123
+           - DECISION_DURATION=24h
+           - INTERVAL=3600           # Run every hour (built-in scheduler)
+           - CROWDSEC_HEARTBEAT_INTERVAL=60
+           - LOG_LEVEL=INFO
+           - ALLOWLIST_GITHUB=true
+    ```
 
 #### 3. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
 1. Add Crowdsec repositories to your apt sources
