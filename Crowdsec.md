@@ -42,33 +42,45 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 
 2. Add `crowdsec-blocklist-import` to import additional external blocklists
 
-    Follow the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist-import#quickstart) guide.
+    Refers to the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist-import#quickstart) guide.
 
-    **Preconfigured docker compose snippet**
+    1. Create the credentials
 
-    ```yaml
-    # additional blocklist importer
-    blocklist-import:
-        image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:latest
-        container_name: crowdsec-blocklist-import
-        restart: unless-stopped
-        networks: 
-          crowdsec:
-            ipv4_address: 172.28.0.20
-        depends_on:
-          - crowdsec
-        environment:
-          - CROWDSEC_LAPI_URL=http://crowdsec:8080
-          - CROWDSEC_LAPI_KEY=YOUR_BOUNCER_KEY
-          - CROWDSEC_MACHINE_ID=blocklist-import
-          - CROWDSEC_MACHINE_PASSWORD=SecurePassword123
-          - DECISION_DURATION=24h
-          - INTERVAL=3600           # Run every hour (built-in scheduler)
-          - CROWDSEC_HEARTBEAT_INTERVAL=60
-          - LOG_LEVEL=INFO
-          - ALLOWLIST_GITHUB=true
-          - CONSOLIDATE_ALERTS=true  # Prevents the 500 alerts/month quota limit
-    ```
+        ```bash
+        # Create machine credentials (for writing decisions)
+        docker exec crowdsec cscli machines add blocklist-import --password 'SecurePassword123' -f /etc/crowdsec/blocklist-import-credentials.yaml
+
+        # Create bouncer key (for reading existing decisions)
+        docker exec crowdsec cscli bouncers add blocklist-import
+        ```
+
+        This prints a single API key. Copy it.
+
+    2. Add the **Preconfigured docker compose snippet** to the Crowdsec `docker-compose.yml`
+
+        ```yaml
+          # additional blocklist importer
+          blocklist-import:
+            image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:latest
+            container_name: crowdsec-blocklist-import
+            restart: unless-stopped
+            networks: 
+            crowdsec:
+                ipv4_address: 172.28.0.20
+            depends_on:
+            - crowdsec
+            environment:
+            - CROWDSEC_LAPI_URL=http://crowdsec:8080
+            - CROWDSEC_LAPI_KEY=YOUR_BOUNCER_KEY
+            - CROWDSEC_MACHINE_ID=blocklist-import
+            - CROWDSEC_MACHINE_PASSWORD=SecurePassword123
+            - DECISION_DURATION=24h
+            - INTERVAL=3600           # Run every hour (built-in scheduler)
+            - CROWDSEC_HEARTBEAT_INTERVAL=60
+            - LOG_LEVEL=INFO
+            - ALLOWLIST_GITHUB=true
+            - CONSOLIDATE_ALERTS=true  # Prevents the 500 alerts/month quota limit
+        ```
 
 > [!WARNING]
 > **Change the `ipv4_address` according your Crowdsec docker compose configuration.**
@@ -78,6 +90,9 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 > 
 > If you have configured Crowdsec with the template above, your crowdsec network should be `172.28.0.0/24`
 > and the snippet above should work as well.
+
+> [!IMPORTANT]
+> Replace the `YOUR_BOUNCER_KEY` and `SecurePassword123` strings with the actual keys generated above.
 
 #### 3. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
 1. Add Crowdsec repositories to your apt sources
