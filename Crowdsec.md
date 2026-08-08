@@ -90,19 +90,18 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
             - CONSOLIDATE_ALERTS=true  # Prevents the 500 alerts/month quota limit
         ```
 
-> [!WARNING]
-> **Change the `ipv4_address` according your Crowdsec docker compose configuration.**
->
-> Setting a static ip prevents the spawn of stale Remediation Components each time the container ip change (e.g. when the container restarts).
-> See this [issue](https://github.com/crowdsecurity/crowdsec/issues/3422).
-> 
-> If you have configured Crowdsec with the template above, your crowdsec network should be `172.28.0.0/24`
-> and the snippet above should work as well.
+    > [!WARNING]
+    > **Change the `ipv4_address` according your Crowdsec docker compose configuration.**
+    >
+    > Setting a static ip prevents the spawn of stale Remediation Components each time the container ip change (e.g. when the container restarts).
+    > See this [issue](https://github.com/crowdsecurity/crowdsec/issues/3422).
+    > 
+    > If you have configured Crowdsec with the template above, your crowdsec network should be `172.28.0.0/24`
+    > and the snippet above should work as well.
 
-> [!IMPORTANT]
-> Replace the `YOUR_BOUNCER_KEY` and `SecurePassword123` strings with the actual keys generated above.
+    > [!IMPORTANT]
+    > Replace the `YOUR_BOUNCER_KEY` and `SecurePassword123` strings with the actual keys generated above.
 
-    
     3. Configure the systemd timer
 
         1. Create the `crowdsec-blocklist-import.service` and `crowdsec-blocklist-import.timer` files, with the following content:
