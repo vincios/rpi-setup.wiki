@@ -43,10 +43,10 @@ References:
     # wait about 2 minutes
     ```
 
-3. Stop when in the container in the logs appears the line 
+3. Stop when in the container's logs appear the line 
 
     ```
-    level=info msg="Appsec listening on 0.0.0.0:7422" module=acquisition.appsec name=myAppSecComponent type=appsec`
+    level=info msg="Appsec listening on 0.0.0.0:7422" module=acquisition.appsec name=myAppSecComponent type=appsec
     ```
 
 #### 2. Switch to postgres
@@ -66,6 +66,15 @@ Edit the `crowdsec/config.yaml` file, replace the `db_config` section with the s
       max_items: 5000
       max_age: 7d
   ```
+
+> [!IMPORTANT]
+> Don't forget to paste the database password generated above
+
+Then, start the container
+
+```bash
+docker compose up -d
+```
 
 #### 3. Optional configuration
 1. Enable exponential banning
