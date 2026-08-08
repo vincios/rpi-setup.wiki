@@ -144,7 +144,7 @@ docker compose up -d
 5. Restart the container
     
     ```bash
-    docker compose up -d --force-recreate
+    docker compose up crowdsec -d --force-recreate
     ```
 
 #### 6. Test
@@ -235,7 +235,7 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
        Description="Run Crowdsec blocklist import"
 
        [Service]
-       ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import --abort-on-container-exit
+       ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import -d --abort-on-container-exit
        ```
 
        ```ini
