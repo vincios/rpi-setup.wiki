@@ -36,12 +36,17 @@ References:
 > [!IMPORTANT]
 > Make sure that the  `secrets/pg_password.txt` doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
 
-2. Run the container for the first time, to generate the default files, then stop it 
+2. Run the container for the first time, to generate the default files
 
     ```bash
     docker compose up -d
-    # wait about 1 minute
-    docker compose down
+    # wait about 2 minutes
+    ```
+
+3. Stop when in the container in the logs appears the line 
+
+    ```
+    level=info msg="Appsec listening on 0.0.0.0:7422" module=acquisition.appsec name=myAppSecComponent type=appsec`
     ```
 
 #### 2. Switch to postgres
