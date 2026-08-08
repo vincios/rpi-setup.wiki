@@ -212,7 +212,7 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
 3. Start the first import 
 
    ```bash
-   docker compose up blocklist-import -d --abort-on-container-exit
+   docker compose up blocklist-import --abort-on-container-exit
    ```
 
 > [!NOTE]
@@ -225,49 +225,49 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
 
 4. Configure the systemd timer
 
-      1. Create the `crowdsec-blocklist-import.service` and `crowdsec-blocklist-import.timer` files, with the following content:
+   1. Create the `crowdsec-blocklist-import.service` and `crowdsec-blocklist-import.timer` files, with the following content:
 
-          ⚠️ Edit the `ExecStart` line with the full path of the Crowdsec `docker-compose.yaml` file.
+       ⚠️ Edit the `ExecStart` line with the full path of the Crowdsec `docker-compose.yaml` file.
 
-          ```ini
-          # crowdsec-blocklist-import.service
-          [Unit]
-          Description="Run Crowdsec blocklist import"
+       ```ini
+       # crowdsec-blocklist-import.service
+       [Unit]
+       Description="Run Crowdsec blocklist import"
 
-          [Service]
-          ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import --abort-on-container-exit
-          ```
+       [Service]
+       ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import --abort-on-container-exit
+       ```
 
-          ```ini
-          # crowdsec-blocklist-import.timer
-          [Unit]
-          Description="Run crowdsec-blocklist-import.service every 2 hours"
+       ```ini
+       # crowdsec-blocklist-import.timer
+       [Unit]
+       Description="Run crowdsec-blocklist-import.service every 2 hours"
 
-          [Timer]
-          OnCalendar=0/2:0:0
-          Unit=crowdsec-blocklist-import.service
+       [Timer]
+       OnCalendar=0/2:0:0
+       Unit=crowdsec-blocklist-import.service
 
-          [Install]
-          WantedBy=multi-user.target
-          ```
-      
-          This timer runs the blocklist every 2 hours, to edit change the `OnCalendar` configuration
+       [Install]
+       WantedBy=multi-user.target
+       ```
+   
+       This timer runs the blocklist every 2 hours, to edit change the `OnCalendar` configuration
 
-      2. Install the files and enable the timer
+   2. Install the files and enable the timer
 
-          ```bash
-          # install the unit files
-          sudo install -m644 crowdsec-blocklist-import.service crowdsec-blocklist-import.timer /etc/systemd/system/
+       ```bash
+       # install the unit files
+       sudo install -m644 crowdsec-blocklist-import.service crowdsec-blocklist-import.timer /etc/systemd/system/
 
-          # restart systemd
-          sudo systemctl daemon-reload
+       # restart systemd
+       sudo systemctl daemon-reload
 
-          # enable the timer
-          sudo systemctl enable crowdsec-blocklist-import.timer
+       # enable the timer
+       sudo systemctl enable crowdsec-blocklist-import.timer
 
-          # check 
-          systemctl list-timers  # check the crowdsec-blocklist-import.timer next schedule
-          ```
+       # check 
+       systemctl list-timers  # check the crowdsec-blocklist-import.timer next schedule
+       ```
 
 ### Useful commands
 ```bash
