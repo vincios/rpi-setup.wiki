@@ -91,6 +91,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
         ```
 
     > [!WARNING]
+    >
     > **Change the `ipv4_address` according your Crowdsec docker compose configuration.**
     >
     > Setting a static ip prevents the spawn of stale Remediation Components each time the container ip change (e.g. when the container restarts).
@@ -100,6 +101,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
     > and the snippet above should work as well.
 
     > [!IMPORTANT]
+    >
     > Replace the `YOUR_BOUNCER_KEY` and `SecurePassword123` strings with the actual keys generated above.
 
     3. Configure the systemd timer
