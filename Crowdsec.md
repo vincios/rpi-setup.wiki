@@ -71,7 +71,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
           blocklist-import:
             image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:latest
             container_name: crowdsec-blocklist-import
-            restart: unless-stopped
+            restart: no
             networks: 
             crowdsec:
                 ipv4_address: 172.28.0.20
@@ -83,7 +83,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
             - CROWDSEC_MACHINE_ID=blocklist-import
             - CROWDSEC_MACHINE_PASSWORD=SecurePassword123
             - DECISION_DURATION=24h
-            - INTERVAL=3600           # Run every hour (built-in scheduler)
+            - INTERVAL=0          # Disable daemon mode
             - CROWDSEC_HEARTBEAT_INTERVAL=60
             - LOG_LEVEL=INFO
             - ALLOWLIST_GITHUB=true
@@ -101,6 +101,52 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 
 > [!IMPORTANT]
 > Replace the `YOUR_BOUNCER_KEY` and `SecurePassword123` strings with the actual keys generated above.
+
+    
+    3. Configure the systemd timer
+
+        1. Create the `crowdsec-blocklist-import.service` and `crowdsec-blocklist-import.timer` files, with the following content:
+
+            > ⚠️ Edit the `ExecStart` with the crowdsec `docker-compose.yaml` path!
+
+            ```ini
+            # crowdsec-blocklist-import.service
+            [Unit]
+            Description="Run Crowdsec blocklist import"
+
+            [Service]
+            ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import --abort-on-container-exit
+            ```
+
+            ```ini
+            # crowdsec-blocklist-import.timer
+            [Unit]
+            Description="Run crowdsec-blocklist-import.service every 2 hours"
+
+            [Timer]
+            OnCalendar=0/2:0:0
+            Unit=crowdsec-blocklist-import.service
+
+            [Install]
+            WantedBy=multi-user.target
+            ```
+        
+    
+        2. Install the files and enable the timer
+
+            ```bash
+            # install the unit files
+            sudo install -m644 crowdsec-blocklist-import.service crowdsec-blocklist-import.timer /etc/systemd/system/
+
+            # restart systemd
+            sudo systemctl daemon-reload
+
+            # enable the timer
+            sudo systemctl enable crowdsec-blocklist-import.timer
+
+            # check 
+            systemctl list-timers  # check the crowdsec-blocklist-import.timer next schedule
+            ```
 
 #### 3. Enable the [firewall bouncer](https://docs.crowdsec.net/u/bouncers/firewall/)
 1. Add Crowdsec repositories to your apt sources
