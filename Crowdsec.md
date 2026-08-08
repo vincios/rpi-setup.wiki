@@ -137,7 +137,7 @@ docker compose up -d
 3. Run the enroll command
 
     ```bash
-    docker exec crowdsec cscli console enroll YOUR-ENROLL-KEY
+    docker exec crowdsec cscli console enroll --name [instance_name] YOUR-ENROLL-KEY
     ```
 
 4. Go back to CrowdSec's web console and approve the new security engine added to your cloud account
