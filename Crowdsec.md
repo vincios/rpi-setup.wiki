@@ -28,16 +28,7 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 > [!TIP]
 > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
 >
- 
-Run the container for the first time, to generate the default files, then stop it 
 
-```bash
-docker compose up -d
-# wait about 1 minute
-docker compose down
-```
-
-#### 2. Switch to postgres
 1.  Generate the database password
     1. Generate a random password, you can use any string
     2. Paste into the `secrets/pg_password.txt` file  
@@ -45,22 +36,31 @@ docker compose down
 > [!IMPORTANT]
 > Make sure that the  `secrets/pg_password.txt` doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
 
-2. Edit the `crowdsec/config.yaml` file, replace the `db_config` section with the snippet below
+2. Run the container for the first time, to generate the default files, then stop it 
 
-    ```yaml
-    db_config:
-      type: postgresql
-      user: postgres
-      password: <db_password>  # database password generated above
-      db_name: crowdsec
-      host: database
-      port: 5432
-      sslmode: disable
-      decision_bulk_size: 2000
-      flush:
-        max_items: 5000
-        max_age: 7d
+    ```bash
+    docker compose up -d
+    # wait about 1 minute
+    docker compose down
     ```
+
+#### 2. Switch to postgres
+Edit the `crowdsec/config.yaml` file, replace the `db_config` section with the snippet below
+
+  ```yaml
+  db_config:
+    type: postgresql
+    user: postgres
+    password: <db_password>  # database password generated above
+    db_name: crowdsec
+    host: database
+    port: 5432
+    sslmode: disable
+    decision_bulk_size: 2000
+    flush:
+      max_items: 5000
+      max_age: 7d
+  ```
 
 #### 3. Optional configuration
 1. Enable exponential banning
