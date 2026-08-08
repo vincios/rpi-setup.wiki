@@ -29,7 +29,15 @@ Start with this [template](https://github.com/vincios/rpi-setup/tree/main/Genera
 > Use this [script](basic-configuration#download-githubcom-repo-folder) to download the template.
 >
 
-1. Run the container
+1.  Generate the database password
+   1. Generate a random password, you can use any string
+   2. Paste into the `secrets/pg_password.txt` file  
+   3. Paste into the `crowdsec/config.yaml` file, at the `db_config.password` entry
+
+> [!IMPORTANT]
+> Make sure that the  `secrets/pg_password.txt` doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
+ 
+2. Run the container
 
     ```bash
     docker compose up -d
