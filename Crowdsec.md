@@ -235,7 +235,7 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
        Description="Run Crowdsec blocklist import"
 
        [Service]
-       ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import -d --abort-on-container-exit
+       ExecStart=docker compose -f /path/to/crowdsec/compose.yml up blocklist-import --abort-on-container-exit
        ```
 
        ```ini
