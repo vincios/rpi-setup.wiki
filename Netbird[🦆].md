@@ -248,8 +248,33 @@ References:
 > [!CAUTION]
 > In `enforce` mode, if the bouncer has not completed its initial sync with the LAPI, all connections to that service will be denied. This is by design (fail-closed). If you want to avoid this during initial rollout, start with observe mode.
 
-### Proxy Troubleshooting
-#### Crowdsec bouncer not blocking
+
+### Server Troubleshooting
+#### Crowdsec blocks gRPC routes (403 error)
+If in the Traefik access logs there are a lot of `403` errors on gRPC routes (for example, `/management.ManagementService/GetServerKey`) most likely is because of Crowdsec's WAF.
+
+`AppSec` component doesn't play nice with gRPC (see this [comment](https://www.reddit.com/r/netbird/comments/1t2w5tp/why_does_crowdsec_waf_not_work_with_netbirdgrcp/)), so disable it for Netbird gRPC routes.
+
+#### Proxy: connect to localhost services
+When the netbird proxy and the service to expose are on the same host, you cannoct connect directly using `localhost` or `127.0.0.1`.
+
+There are two options: 
+- connect via tunnel: simply choose your netbird peer as service target. In this way, the connection is tunneled between the proxy netbird client and the host netbird client
+- direct connection: connect the proxy container directly to the host. This avoid the netbird tunnel overhead
+
+    1. In the `docker-compose.yml`, make sure the `proxy` container contains these lines
+
+        ```yaml
+        proxy:
+          ...
+          extra_hosts:
+            - "host.docker.internal:host-gateway"
+        ```
+
+    2. During the service creation, select your proxy cluster as target (under the `Proxy Clusters` tab), then use `http://host.docker.internal` as host
+
+
+#### Proxy: Crowdsec bouncer not blocking
 This may be because the PROXY protocol is not properly configured. To verify, go to `Reverse Proxy` → `Access Logs`. If for each request the `Location/IP` columns shows the Traefik IP instead of the actual soruce IP, then see this [issue](https://github.com/netbirdio/netbird/issues/6059#issuecomment-4371982603).
 
 ### Clients Troubleshooting
