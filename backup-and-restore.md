@@ -170,12 +170,121 @@ Backup the docker compose configuration under the `dockers` folder. Exclude the 
     },
     "hooks": []
   }
-   **Description**                                     | **Default Value** |                                              **Note**                                              |
+  ```
+</details>
+
+## Immich
+> [!IMPORTANT]
+> Immich now saves [Automatic Backups](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup) in `UPLOAD_LOCATION\backups`. 
+> To restore a backup, follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup).
+> 
+> ⚠️ Use this guide only as last chance if Automatic Backups are missing or not working!
+
+### Backup
+Don't backup the `data` folder, because it cannot be read.
+
+[This](https://github.com/vincios/rpi-setup/blob/main/General/Immich/backup.sh) script automatize the backup process..
+
+You can just download the script, place it in the same folder where the Immich's `docker-compose.yml` file is located and run. It will create a `data-backups` folder containing the database dump. 
+
+Optionally, you can customize the behavior setting some environment variables:
+
+|        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
+|:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
+|     `IMMICH_ROOT`    | Path of the root Immich folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
+| `IMMICH_DATABASE_NAME` | Name of the Immich's Postgres container, as set in the `.env` file | immich           |               
+| `IMMICH_POSTGRES_CONTAINER` | Name of the Immich's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
+| `IMMICH_POSTGRES_USER`                 | Name of the Immich's Postgres user, as set in the `.env` file           | postgres  | |
+
+
+<details>
+  <summary> Backrest configuration </summary>
+
+  - Backup made every two days at 02:40
+  - Retention policy:
+    - **Daily**: 2 - Keep a backup of the last 2 days with a snapshot.
+    - **Weekly**: 4 - Keep a backup for the last 4 weeks (the last one of each week)
+    - **Monthly**: 3 - Keep a backup for the last 3 months (the last one of each month)
+
+  - Hooks: the hook executes the postgres dump 
+
+      - **Condition**: `CONDITION_SNAPSHOT_START`
+      - **Error Behavior**: `ON_ERROR_FATAL` 
+
+    ```sh
+    #!/bin/bash
+
+    PLAN_DIR="{{ index .Plan.Paths 0 }}"
+    IMMICH_ROOT=${PLAN_DIR}
+    source ${IMMICH_ROOT}/backup.sh
+    ```
+
+
+  ```json
+  {
+  "id": "Immich",
+  "repo": "Synlogy-NetBackup",
+  "paths": [
+    "/home/raspi/dockers/immich-app",
+    "/media/snas/Immich-Library/backups"
+  ],
+  "excludes": [
+    "data"
+  ],
+  "retention": {
+    "policyTimeBucketed": {
+      "hourly": 0,
+      "daily": 2,
+      "weekly": 4,
+      "monthly": 3,
+      "yearly": 0,
+      "keepLastN": 0
+    }
+  },
+  "hooks": [
+    {
+      "conditions": [
+        "CONDITION_SNAPSHOT_START"
+      ],
+      "onError": "ON_ERROR_FATAL",
+      "actionCommand": {
+        "command": "#!/bin/bash\n\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nIMMICH_ROOT=${PLAN_DIR}\nsource ${IMMICH_ROOT}/backup.sh"
+      }
+    }
+  ],
+  "iexcludes": [],
+  "backup_flags": [],
+  "schedule": {
+    "cron": "40 2 */2 * *",
+    "clock": "CLOCK_LOCAL"
+  },
+  "skipIfUnchanged": false
+}
+```
+</details>
+
+
+### Restore
+To restore, place the `data-backups` folder near the `docker-compose.yml` file and follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restore-cli).
+
+
+## Netbird
+### Backup
+
+[This](https://github.com/vincios/rpi-setup/blob/main/General/Netbird/backup.sh) script automatize the backup process..
+
+You can just download the script, place it in the same folder where the Netbird's `docker-compose.yml` file is located and run. It will create a `backups` folder containing the database dump. 
+
+Optionally, you can customize the behavior setting some environment variables:
+
+
+|        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
 |:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
 |     `NETBIRD_ROOT`    | Path of the root Netbird folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
 | `NB_POSTGRES_CONTAINER` | Name of the Netbird's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
 | `NB_POSTGRES_USER`      | Name of the Netbird's Postgres user, as set in the `database.env` file           | postgres  | |
 | `NETBIRD_API_TOKEN`     | Netbird API token.            | ""  | See below |
+
 
 To retrieve the Netbird version, you must genereate a Netbird `Access Token`.
 In the Netbird dashboard, go to `Team` → `Service User`. Create a Service User and, then, a new Access Token associated to the user.
@@ -509,7 +618,6 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Home                          | every day                     | 03:00    | 0 3 * * *           |
 | Traefik                       | 1st and 16th day of the month | 03:10    | 10 3 1,16 * *       |
 | Dockers                       | each Wednesday                | 03:15    | 15 3 * * 3          |
-| Netbird                       | each Saturday                 | 03:15    | 15 3 * * 6          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
 | Home-Assistant                | every Monday                  | 09:30    | 30 9 * * 1          |
