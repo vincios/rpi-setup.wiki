@@ -618,6 +618,7 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Home                          | every day                     | 03:00    | 0 3 * * *           |
 | Traefik                       | 1st and 16th day of the month | 03:10    | 10 3 1,16 * *       |
 | Dockers                       | each Wednesday                | 03:15    | 15 3 * * 3          |
+| Netbird                       | each Saturday                 | 03:15    | 15 3 * * 6          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
 | Home-Assistant                | every Monday                  | 09:30    | 30 9 * * 1          |
