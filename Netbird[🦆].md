@@ -310,3 +310,15 @@ sudo systemctl enable --now netbird
 > # (Optional) Remove user configuration files
 > rm -rf ~/.netbird
 > ```
+
+
+## Backup and restore
+Use the `backup.sh` script contained in the [template](https://github.com/vincios/rpi-setup/tree/main/General/Netbird). See the [backup and restore guide](backup-and-restore.md#netbird).
+
+> [!IMPORTANT]
+> You must genereate a Netbird `Access Token`.
+> In the Netbird dashboard, go to `Team` → `Service User`. Create a Service User and, then, a new Access Token associated to the user.
+>
+> Paste the Access token in the `backup.sh` script.
+
+
