@@ -27,6 +27,41 @@ $ sudo chmod -R g+w /home/homeassistant/.homeassistant
 ### With Visual Studio Code
 Follow [this](https://indomus.it/progetti/modificare-i-file-di-configurazione-home-assistant-core-su-raspbian-con-visual-studio-code-vscode/) guide.
 
+## Crowdsec integration
+Enable Crowdsec protection against password bruteforce. 
+
+In the Crowdsec folder, follow this steps
+
+1. Edit the Crowdsec's `.env` file
+   1.  Add the `crowdsecurity/home-assistant` collection to the `COLLECTIONS` variable
+   2.  Add the path to the Home Assistant log file
+    
+        ```ini
+        # .env
+        HASS_LOG_FILE=/path/to/home-assistant.log
+        ```
+
+2. Mount the Home Assistant log folder into the Crowdsec container
+
+    ```yaml
+    # docker-compose.yml
+    services:
+      crowdsec:
+        ...
+        volumes:
+          ...
+          - ${HASS_LOG_FILE}:/var/log/home-assistant.log:ro  # Home Assistant integration
+    ```
+
+3. Create the `crowdsec/acquis.d/hass.yaml` file and ensure that it reflects this content
+
+    ```yaml
+    filenames:
+      - /var/log/home-assistant.log
+    labels:
+      type: home-assistant
+    ```
+
 ## Traefik configuration
 1. Follow [Annex: Add custom dynamic configuration](#annex-add-custom-dynamic-configuration), use the following configuration:
 
