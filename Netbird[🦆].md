@@ -230,6 +230,22 @@ References:
 > [!IMPORTANT]
 > Replace the `<bouncer-api-key-from-above>` string with the actual Bouncer API key generated above.
 
+> [!TIP]
+> Optionally, assign a static IP to the `netbird-proxy` container inside the the `proxy` network. This prevents the spawn of stale Remediation Components each time the container ip change (e.g. when the container restarts). See this [issue](https://github.com/crowdsecurity/crowdsec/issues/3422).
+> 
+> Change the `proxy.networks` entry like this snippet
+> 
+> ```yaml
+>   proxy:
+>     ...
+>     networks:
+>       netbird:
+>       proxy:
+>         ipv4_address: 172.30.0.11  # CHANGE ME
+> ```
+> If you have followed the [Traefik](Traefik[🦆]) guide, your proxy network should be `172.28.0.0/24`
+> and the snippet above should work as well.
+
 4. Restart the proxy and verify the connection in the proxy log
 
     ```bash
