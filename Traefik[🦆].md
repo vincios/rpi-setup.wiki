@@ -330,7 +330,7 @@ http:
         - crowdsec  # enable the crowdsec middleware
 ```
 
-#### Generally via Entrypoint Middleware
+#### Globally via Entrypoint Middleware
 To do so, open your static configuration file of Traefik (`static.yml`) and add the CrowdSec middleware at the entrypoint level.
 
 ```yaml
