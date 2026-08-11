@@ -170,41 +170,26 @@ Backup the docker compose configuration under the `dockers` folder. Exclude the 
     },
     "hooks": []
   }
-  ```
-</details>
-
-## Immich
-> [!IMPORTANT]
-> Immich now saves [Automatic Backups](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup) in `UPLOAD_LOCATION\backups`. 
-> To restore a backup, follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restoring-a-database-backup).
-> 
-> ⚠️ Use this guide only as last chance if Automatic Backups are missing or not working!
-
-### Backup
-Don't backup the `data` folder, because it cannot be read.
-
-[This](https://github.com/vincios/rpi-setup/blob/main/General/Immich/backup.sh) script automatize the backup process..
-
-You can just download the script, place it in the same folder where the Immich's `docker-compose.yml` file is located and run. It will create a `data-backups` folder containing the database dump. 
-
-Optionally, you can customize the behavior setting some environment variables:
-
-|        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
+   **Description**                                     | **Default Value** |                                              **Note**                                              |
 |:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
-|     `IMMICH_ROOT`    | Path of the root Immich folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
-| `IMMICH_DATABASE_NAME` | Name of the Immich's Postgres container, as set in the `.env` file | immich           |               
-| `IMMICH_POSTGRES_CONTAINER` | Name of the Immich's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
-| `IMMICH_POSTGRES_USER`                 | Name of the Immich's Postgres user, as set in the `.env` file           | postgres  | |
+|     `NETBIRD_ROOT`    | Path of the root Netbird folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
+| `NB_POSTGRES_CONTAINER` | Name of the Netbird's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
+| `NB_POSTGRES_USER`      | Name of the Netbird's Postgres user, as set in the `database.env` file           | postgres  | |
+| `NETBIRD_API_TOKEN`     | Netbird API token.            | ""  | See below |
 
+To retrieve the Netbird version, you must genereate a Netbird `Access Token`.
+In the Netbird dashboard, go to `Team` → `Service User`. Create a Service User and, then, a new Access Token associated to the user.
+
+Paste the Access token in the `backup.sh` script or in a `NETBIRD_API_TOKEN` environment variable.
 
 <details>
   <summary> Backrest configuration </summary>
 
-  - Backup made every two days at 02:40
+  - Backup at 03:30 AM, every 7 days in a month
   - Retention policy:
-    - **Daily**: 2 - Keep a backup of the last 2 days with a snapshot.
-    - **Weekly**: 4 - Keep a backup for the last 4 weeks (the last one of each week)
-    - **Monthly**: 3 - Keep a backup for the last 3 months (the last one of each month)
+    - **Daily**: 1 - Keep a backup of the last 1 days with a snapshot.
+    - **Weekly**: 2 - Keep a backup for the last 2 weeks (the last one of each week)
+    - **Monthly**: 1 - Keep a backup for the last 1 month (the last one of each month)
 
   - Hooks: the hook executes the postgres dump 
 
@@ -215,28 +200,25 @@ Optionally, you can customize the behavior setting some environment variables:
     #!/bin/bash
 
     PLAN_DIR="{{ index .Plan.Paths 0 }}"
-    IMMICH_ROOT=${PLAN_DIR}
-    source ${IMMICH_ROOT}/backup.sh
+    NETBIRD_ROOT=${PLAN_DIR}
+    source ${NETBIRD_ROOT}/backup.sh
     ```
 
 
   ```json
   {
-  "id": "Immich",
+  "id": "Netbird",
   "repo": "Synlogy-NetBackup",
   "paths": [
-    "/home/raspi/dockers/immich-app",
-    "/media/snas/Immich-Library/backups"
+    "/home/raspi/dockers/netbird"
   ],
-  "excludes": [
-    "data"
-  ],
+  "excludes": [],
   "retention": {
     "policyTimeBucketed": {
       "hourly": 0,
-      "daily": 2,
-      "weekly": 4,
-      "monthly": 3,
+      "daily": 1,
+      "weekly": 2,
+      "monthly": 1,
       "yearly": 0,
       "keepLastN": 0
     }
@@ -248,25 +230,38 @@ Optionally, you can customize the behavior setting some environment variables:
       ],
       "onError": "ON_ERROR_FATAL",
       "actionCommand": {
-        "command": "#!/bin/bash\n\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nIMMICH_ROOT=${PLAN_DIR}\nsource ${IMMICH_ROOT}/backup.sh"
+        "command": "#!/bin/bash\n\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nNETBIRD_ROOT=${PLAN_DIR}\nsource ${NETBIRD_ROOT}/backup.sh"
       }
     }
   ],
   "iexcludes": [],
   "backup_flags": [],
   "schedule": {
-    "cron": "40 2 */2 * *",
+    "cron": "30 3 */7 * *",
     "clock": "CLOCK_LOCAL"
   },
   "skipIfUnchanged": false
-}
+  }
 ```
 </details>
 
 
 ### Restore
-To restore, place the `data-backups` folder near the `docker-compose.yml` file and follow the official [wiki](https://docs.immich.app/administration/backup-and-restore/#restore-cli).
+To restore a backup:
 
+```bash
+docker compose pull             # Make sure that the netbird and postgres vesions match with your backup
+docker compose create           # Create Docker containers for apps without running them
+docker compose up -d database   # Start Postgres server
+sleep 10                        # Wait for Postgres server to start up
+
+# Check the database user if you deviated from the default
+# Replace <DB_USERNAME> with the database username - usually postgres unless you have changed it.
+gunzip --stdout "/path/to/backup/dump.sql.gz" \
+| docker exec -i netbird-database psql -U <DB_DATABASE_NAME> --single-transaction --set ON_ERROR_STOP=on 
+
+docker compose up -d            # Start remainder of Netbird apps
+```
 
 ## Traefik
 Save the traefik static/dynamic configuration. 
@@ -514,6 +509,7 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Home                          | every day                     | 03:00    | 0 3 * * *           |
 | Traefik                       | 1st and 16th day of the month | 03:10    | 10 3 1,16 * *       |
 | Dockers                       | each Wednesday                | 03:15    | 15 3 * * 3          |
+| Netbird                       | each Saturday                 | 03:15    | 15 3 * * 6          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
 | Home-Assistant                | every Monday                  | 09:30    | 30 9 * * 1          |
