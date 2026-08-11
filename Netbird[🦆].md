@@ -17,6 +17,14 @@ NetBird relies on four components - Client application (or agent), Management, S
 > 
 > Edit the `docker-compose.yml` file to change this.
 
+
+> [!IMPORTANT]
+> **Note for Crowdsec users**
+>
+> Crowdsec's `AppSec` component doesn't play nice with gRPC (see [below](#crowdsec-blocks-grpc-routes-403-error)), 
+> so if you have enabled the Traefik [Entrypoint Middleware](Traefik[🦆]#globally-via-entrypoint-middleware), 
+> disable it or disable the appsec waf.
+
 References: 
 - [Self-Host Quickstart Guide](https://docs.netbird.io/selfhosted/selfhosted-quickstart)
 - [Set Up External Relay Servers](https://docs.netbird.io/selfhosted/maintenance/scaling/set-up-external-relays)
@@ -43,11 +51,11 @@ References:
 3. Generate the database password
    1. Generate a random password, you can use any string
    2. Paste in a `secrets/pg_password.txt` file  
-        > [!TIP]
-        > If you use `nano`, start it with the `-L` parameter, 
-        > otherwise it will add a new line character at the end of the file.
    3. Paste into the `config.yaml` file, 
       at the `server.store.dsn`, `server.authStore.dns` and `server.activityStore.dsn` parameters.
+
+> [!IMPORTANT]
+> Make sure that the  `secrets/pg_password.txt` doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
 
 4. Generate the auth secret key
    1. Generate a random key
