@@ -122,3 +122,9 @@ For example, to use Gmail as SMTP server:
     docker compose pull
     docker compose up -d
     ```
+
+## Backup and restore
+Use the `backup.sh` script contained in the [template](https://github.com/vincios/rpi-setup/tree/main/General/Outline). See the [backup and restore guide](backup-and-restore.md#outline).
+
+> [!IMPORTANT]
+> To run the script `jq` must be installed on the host.

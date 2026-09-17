@@ -261,6 +261,7 @@ Optionally, you can customize the behavior setting some environment variables:
   "skipIfUnchanged": false
 }
 ```
+
 </details>
 
 
@@ -370,6 +371,107 @@ gunzip --stdout "/path/to/backup/dump.sql.gz" \
 | docker exec -i netbird-database psql -U <DB_DATABASE_NAME> --single-transaction --set ON_ERROR_STOP=on 
 
 docker compose up -d            # Start remainder of Netbird apps
+```
+
+## Outline
+### Backup
+
+[This](https://github.com/vincios/rpi-setup/blob/main/General/Outline/backup.sh) script automatize the backup process..
+
+You can just download the script, place it in the same folder where the Netbird's `docker-compose.yml` file is located and run. It will create a `backups` folder containing the database dump. 
+
+Optionally, you can customize the behavior setting some environment variables:
+
+
+|        **Variable**       |                                     **Description**                                     | **Default Value** |                                              **Note**                                              |
+|:-------------------------:|:---------------------------------------------------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------:|
+|     `ROOT`    | Path of the root Outline folder, where the `docker-compose.yml` resides        | `pwd` output      | Set this variable if the `backup.sh` script is not placed in the same directory of the data folder |
+| `POSTGRES_CONTAINER` | Name of the Outline's Postgres container, as set in the `docker-compose.yml` file | immich_postgres           |                                                                                                    |
+| `POSTGRES_USER`      | Name of the Outline's Postgres user, as set in the `database.env` file           | postgres  | |
+| `APP_CONTAINER`         | Name of the Outline Server container.            | outline_server  | See below |
+
+> [!IMPORTANT]
+> The script requires `jq`
+
+<details>
+  <summary> Backrest configuration </summary>
+
+  - Backup at 03:25 AM, each day
+  - Retention policy:
+    - **Daily**: 1 - Keep a backup of the last 3 days with a snapshot.
+    - **Weekly**: 2 - Keep a backup for the last 2 weeks (the last one of each week)
+    - **Monthly**: 1 - Keep a backup for the last 1 month (the last one of each month)
+
+  - Hooks: the hook executes the postgres dump 
+
+      - **Condition**: `CONDITION_SNAPSHOT_START`
+      - **Error Behavior**: `ON_ERROR_FATAL` 
+
+    ```sh
+    #!/bin/bash
+
+    PLAN_DIR="{{ index .Plan.Paths 0 }}"
+    NETBIRD_ROOT=${PLAN_DIR}
+    source ${NETBIRD_ROOT}/backup.sh
+    ```
+
+
+  ```json
+  {
+  "id": "Outline",
+  "repo": "Synlogy-NetBackup",
+  "paths": [
+    "/home/raspi/dockers/outline"
+  ],
+  "excludes": [],
+  "retention": {
+    "policyTimeBucketed": {
+      "hourly": 0,
+      "daily": 3,
+      "weekly": 2,
+      "monthly": 1,
+      "yearly": 0,
+      "keepLastN": 0
+    }
+  },
+  "hooks": [
+    {
+      "conditions": [
+        "CONDITION_SNAPSHOT_START"
+      ],
+      "onError": "ON_ERROR_FATAL",
+      "actionCommand": {
+        "command": "#!/bin/bash\n\nPLAN_DIR=\"{{ index .Plan.Paths 0 }}\"\nROOT=${PLAN_DIR}\nsource ${ROOT}/backup.sh"
+      }
+    }
+  ],
+  "iexcludes": [],
+  "backup_flags": [],
+  "schedule": {
+    "cron": "25 3 * * *",
+    "clock": "CLOCK_LOCAL"
+  },
+  "skipIfUnchanged": false
+}
+```
+</details>
+
+
+### Restore
+To restore a backup:
+
+```bash
+docker compose pull             # Make sure that the netbird and postgres vesions match with your backup
+docker compose create           # Create Docker containers for apps without running them
+docker compose up -d postgres   # Start Postgres server
+sleep 10                        # Wait for Postgres server to start up
+
+# Check the database user if you deviated from the default
+# Replace <DB_USERNAME> with the database username - usually postgres unless you have changed it.
+gunzip --stdout "/path/to/backup/dump.sql.gz" \
+| docker exec -i outline_postgres psql -U <DB_DATABASE_NAME> --single-transaction --set ON_ERROR_STOP=on 
+
+docker compose up -d            # Start remainder of Outline apps
 ```
 
 ## Traefik
@@ -619,6 +721,7 @@ After you have restored the `vw-data-backup` folder into the Vaultwarden root fo
 | Traefik                       | 1st and 16th day of the month | 03:10    | 10 3 1,16 * *       |
 | Dockers                       | each Wednesday                | 03:15    | 15 3 * * 3          |
 | Netbird                       | each Saturday                 | 03:15    | 15 3 * * 6          |
+| Outline                       | each day                      | 03:25    | 25 3 * * *          |
 | Vaultwarden-Dropbox           | every odd days                | 06:00    | 0 6 2-30/2 * *      |
 | Vaultwarden-GDrive-Vinciosdev | every even days               | 06:00    | 0 6 */2 * *         |
 | Home-Assistant                | every Monday                  | 09:30    | 30 9 * * 1          |
