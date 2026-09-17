@@ -120,5 +120,5 @@ For example, to use Gmail as SMTP server:
     
     ```bash
     docker compose pull
-    docker compose up -d dashboard netbird-server
+    docker compose up -d
     ```
