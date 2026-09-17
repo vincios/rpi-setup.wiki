@@ -42,7 +42,7 @@ References:
 
 5. Set the outline public url under the `URL` variable in the `.env` file
 
-6. Give 777 permissions to the `Storage` folder
+6. Chown the `Storage` folder to `1001:1001` or give to it `777` permissions.
 
 #### 2. Configure Authentication
 Outline doensn't offer an internal authentication system, but it relies on external SSO, OIDC, or SAML services.
