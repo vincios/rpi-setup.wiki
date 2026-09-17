@@ -37,10 +37,12 @@ References:
 
     2. Paste into the `secrets/outline_utils_secret.txt` file
 
-5. Set the outline public url under the `URL` variable in the `.env` file
-
 > [!IMPORTANT]
 > Make sure that all the secrets files doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
+
+5. Set the outline public url under the `URL` variable in the `.env` file
+
+6. Give 777 permissions to the `Storage` folder
 
 #### 2. Configure Authentication
 Outline doensn't offer an internal authentication system, but it relies on external SSO, OIDC, or SAML services.
