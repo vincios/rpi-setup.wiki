@@ -1,7 +1,7 @@
 ## Overview
 A fast, collaborative, knowledge base for your team built using React and Node.js. 
 
-### Install
+## Install
 References: 
 - [Outline Wiki](https://docs.getoutline.com/s/hosting/doc/docker-7pfeLP5a8t)
 
@@ -36,6 +36,8 @@ References:
       ```
 
     2. Paste into the `secrets/outline_utils_secret.txt` file
+
+5. Set the outline public url under the `URL` variable in the `.env` file
 
 > [!IMPORTANT]
 > Make sure that all the secrets files doesn't end with a newline character. If you use `nano`, start it with the `-L` parameter.
@@ -118,4 +120,3 @@ For example, to use Gmail as SMTP server:
     docker compose pull
     docker compose up -d dashboard netbird-server
     ```
-
