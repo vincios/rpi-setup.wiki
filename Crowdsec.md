@@ -195,6 +195,11 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
           - LOG_LEVEL=INFO
           - ALLOWLIST_GITHUB=true
           - CONSOLIDATE_ALERTS=true  # Prevents the 500 alerts/month quota limit
+        logging:
+          driver: "local"
+            options:
+              max-size: "500m"
+              max-file: "3"
     ```
 
 > [!WARNING]
