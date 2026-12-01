@@ -195,6 +195,7 @@ See the official [quickstart](https://github.com/wolffcatskyy/crowdsec-blocklist
           - LOG_LEVEL=INFO
           - ALLOWLIST_GITHUB=true
           - CONSOLIDATE_ALERTS=true  # Prevents the 500 alerts/month quota limit
+          - PRESET=server # or max for the full blocklist
         logging:
           driver: "local"
             options:
