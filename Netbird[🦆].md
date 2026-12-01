@@ -64,7 +64,7 @@ References:
       openssl rand -base64 32 | sed "s/=//g"
       ```
 
-   2. Paste into the `config.yaml` file, at the `server.authSecret` parameter
+   2. Paste in `server.env`, under `NB_AUTH_SECRET`
 
 5. Generate the datastore encryption key
    1. Generate a random key 
@@ -73,8 +73,7 @@ References:
       openssl rand -base64 32
       ```
 
-    2. Paste into the `config.yaml` file, 
-        at the `server.store.encryptionKey` parameter
+    2. Paste in `server.env`, under `NB_STORE_ENCRYPTION_KEY`
 
 6. Optionally, change the `NB_PROXY_DOMAIN` into the `proxy.env` file
 
